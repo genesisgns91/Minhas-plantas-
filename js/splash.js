@@ -1,16 +1,16 @@
 // Abertura do app. O modo é escolhido no <head> (index.html) e fica em <html data-splash>:
-//  • "full"  = muda brotando — só ao abrir o app no celular (toque para pular, depois do 1º segundo);
-//  • "quick" = brotinho curto — ao recarregar/atualizar a página, ao voltar, ou no computador.
+//  • "full"  = gota cai no vaso, a muda brota e floresce — só ao abrir o app no celular (toque para pular, depois do 1º segundo);
+//  • "quick" = o broto do ícone cresce — ao recarregar/atualizar a página, ao voltar, ou no computador.
 // A tela só sai quando (1) passou o tempo mínimo, (2) TODAS as animações do modo terminaram de verdade
 // (mesmo que o celular esteja lento carregando o app e a animação atrase) e (3) a cena final ficou
 // parada por um instante (HOLD_MS), para dar tempo de ver a planta completa.
 const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const full = document.documentElement.dataset.splash === 'full';
 
-const MIN_MS = window.__TEST__ ? 0 : reduced ? (full ? 700 : 300) : (full ? 4800 : 900);
-const HOLD_MS = window.__TEST__ || reduced ? 0 : (full ? 1200 : 250);   // cena final parada
+const MIN_MS = window.__TEST__ ? 0 : reduced ? (full ? 700 : 300) : (full ? 4600 : 900);
+const HOLD_MS = window.__TEST__ || reduced ? 0 : (full ? 700 : 200);   // cena final parada
 const CAP_MS = 12000;                                                    // nunca prende o app além disso
-const OUT_MS = full ? 760 : 300;
+const OUT_MS = full ? 700 : 320;
 const SKIP_AFTER_MS = 1200;                                              // ignora toques acidentais no início
 const startedAt = performance.now();
 let skipped = false;
@@ -33,7 +33,9 @@ function finish() {
   if (!s || s.hidden) return;
   if (window.__TEST__ || reduced) { s.hidden = true; return; }
   s.classList.add('splash-out');
+  document.body.classList.add('app-reveal');   // o app sobe e aparece enquanto a abertura se dissolve
   setTimeout(() => { s.hidden = true; s.classList.remove('splash-out'); }, OUT_MS);
+  setTimeout(() => document.body.classList.remove('app-reveal'), OUT_MS + 400);
 }
 
 /** Mostra a abertura (enquanto a sessão carrega). */
