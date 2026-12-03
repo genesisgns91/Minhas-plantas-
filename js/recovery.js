@@ -90,7 +90,7 @@ export async function scanRecovery(btn) {
 
   box.innerHTML = `
     <ul style="padding-left:1.1rem;display:flex;flex-direction:column;gap:.35rem">${line('Espécies', species)}${line('Vasos', vases)}${line('Plantas antigas (plants)', plants)}</ul>
-    ${denied ? '<p class="muted">⚠️ O banco recusou a leitura. Publique o arquivo <b>firestore.rules</b> (não o “estrito”) em Firestore → Regras e verifique de novo.</p>' : ''}
+    ${denied ? '<p class="muted">⚠️ O banco recusou a leitura. Confira as regras em Firebase → Firestore → Regras e verifique de novo.</p>' : ''}
     ${foreign ? `<button class="btn btn-primary" onclick="claimRecovery(this)">📥 Trazer ${plural(foreign, 'item', 'itens')} para a minha conta</button>` : ''}
     ${plants.total ? `<button class="btn btn-secondary" onclick="importLegacyPlants(this)">🌱 Importar ${plural(plants.total, 'planta antiga', 'plantas antigas')} como espécies</button>` : ''}
     ${!foreign && !plants.total && !denied ? '<p class="muted">Nada para recuperar: tudo o que existe nas espécies e vasos já está na sua conta.</p>' : ''}

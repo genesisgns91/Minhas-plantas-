@@ -16,13 +16,8 @@ Faça na ordem. Cada etapa leva poucos minutos.
 3. **Authentication → Configurações → Domínios autorizados → Adicionar domínio**: coloque o endereço do seu site **sem** `https://` e sem barra no fim (ex.: `seu-usuario.github.io`).
 
 ## 3. Regras de segurança (cada pessoa só vê o que é seu)
-1. **Firestore Database → Regras**.
-2. Apague o texto atual, cole o conteúdo de **`firestore.rules`** e clique em **Publicar**.
-3. Abra o app e **entre com `genesisgns@gmail.com`**: os dados que já existiam passam a ser seus automaticamente.
-   Qualquer outra conta entra com o jardim vazio e nunca vê esses dados.
-4. Depois de conferir que seus dados apareceram, volte em *Regras* e cole **`firestore.rules.estrito`**. Ele tira a exceção usada só na migração (ninguém, nem o administrador, lê dados de outra pessoa).
-
-> Importante: publique as regras **depois** de enviar o app novo ao GitHub. O app antigo (sem login) deixa de funcionar com as regras novas.
+As regras ficam publicadas direto no Firebase (**Firestore Database → Regras**) e não são guardadas neste repositório.
+Elas precisam garantir que cada documento de `species` e `vases` só seja lido e gravado pela conta dona (`ownerId`).
 
 ## 4. Fotos no Cloudinary
 1. Abra `js/config.js` e o **Cloud name** (`c5wrwkf8`) já está preenchido; se mudar de conta, troque-o pelo valor do painel que aparece no painel do Cloudinary (Dashboard, canto superior esquerdo).
