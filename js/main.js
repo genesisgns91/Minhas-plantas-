@@ -1,6 +1,6 @@
 // Ponto de entrada: carrega os módulos, expõe as ações usadas pelos atributos onclick do HTML e inicia o app.
 import { S, activeFilters } from './state.js';
-import { PUSH_URL, CLOUDINARY } from './config.js';
+import { PUSH_URL, CLOUDINARY, WORKERS } from './config.js';
 import * as utils from './utils.js';
 import * as feedback from './ui/feedback.js';
 import * as dialogs from './ui/dialogs.js';
@@ -47,7 +47,7 @@ for (const mod of [utils, feedback, dialogs, fx, drawers, workers, images, photo
     if (typeof fn === 'function' && typeof window[name] !== 'function') window[name] = fn;
   }
 }
-if (window.__TEST__) window.__app = { S, lb, activeFilters, CLOUDINARY };
+if (window.__TEST__) window.__app = { S, lb, activeFilters, CLOUDINARY, WORKERS };
 
 theme.applyTheme();
 

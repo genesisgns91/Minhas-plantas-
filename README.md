@@ -11,7 +11,8 @@ e tem o seu jardim privado.
 ## Estrutura
 ```
 index.html            páginas, painéis e formulários
-style.css             estilos (gerado; veja "Estilos")
+style.css             estilos compactados (gerado de style.src.css; veja "Estilos")
+style.src.css         estilos editáveis  ·  build_assets.py gera o style.css
 sw.js                 service worker: offline e notificações
 js/
   config.js           Firebase, Cloudinary, endereço das notificações
@@ -25,9 +26,7 @@ js/
   filters.js · dashboard.js · agenda.js · nav.js
   ai.js · workers.js · share.js · backup.js · excel.js
   notifications.js · theme.js · utils.js · ui/
-worker-plantas.js     exemplo de Worker de IA (3 rotas: ficha, diagnóstico, identificar)
 worker-push.js        Worker das notificações
-firestore.rules       regras de segurança (com migração)  ·  firestore.rules.estrito
 tests/                testes automáticos
 ```
 
@@ -39,5 +38,6 @@ npm run lint
 ```
 
 ## Estilos
-`style.css` contém ícones embutidos (SVG) e é gerado de `style.src.css` por `python3 build_assets.py`.
+Edite sempre `style.src.css` e depois rode `python3 build_assets.py` (ou `npm run build:css`): ele gera o `style.css`
+compactado, com os ícones SVG embutidos. Não edite o `style.css` à mão — ele é sobrescrito a cada geração.
 Para mudar cores, edite as variáveis no início de `style.src.css` (tema claro em `:root`, escuro em `:root[data-theme="dark"]`).

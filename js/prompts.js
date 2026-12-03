@@ -74,7 +74,8 @@ Forneça a ficha de cultivo da planta "${name}". Responda SOMENTE com um objeto 
     prompt,
     parse(text) {
       const out = parseJsonLoose(text);
-      out.water_days = Math.max(1, parseInt(out.water_days, 10) || 5);
+      const days = parseInt(out.water_days, 10);
+      out.water_days = days > 0 ? days : null; // sem número: não sobrescreve o campo com um valor inventado
       return out;
     }
   };
@@ -147,7 +148,8 @@ Regras:
       }
       if (!out.name) throw new Error('a IA não conseguiu identificar a planta');
       out.is_plant = true;
-      out.confidence = Math.max(0, Math.min(100, Math.round(Number(out.confidence) || 0)));
+      const conf = parseFloat(String(out.confidence ?? '').replace(',', '.'));
+      out.confidence = isFinite(conf) ? Math.max(0, Math.min(100, Math.round(conf <= 1 ? conf * 100 : conf))) : null; // sem número: não inventa 0%
       out.water_days = parseInt(out.water_days, 10) || null;
       out.alternatives = Array.isArray(out.alternatives) ? out.alternatives.slice(0, 3) : [];
       return out;

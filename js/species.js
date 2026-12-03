@@ -313,30 +313,24 @@ export async function autoFillWithAI(btn) {
   btn.textContent = '✨ Consultando IA…';
 
   try {
-    const { data } = await callWorkers(
-      'auto-fill-plant',
-      () => { const fd = new FormData(); fd.append('plant_name', name); return { method: 'POST', body: fd }; },
-      (d) => d && (d.scientific_name || d.water_days || d.light || d.soil),
-      undefined,
-      autoFillRequest(name)
-    );
+    const { data } = await callWorkers(autoFillRequest(name), { validate: (d) => d && (d.scientific_name || d.water_days || d.light || d.soil) });
 
-    $('specieScientific').value = data.scientific_name || '';
-    $('fieldCategory').value = data.category || '';
-    $('fieldLight').value = data.light || '';
-    $('fieldWater').value = data.water || '';
-    $('specieWaterDays').value = data.water_days || 5;
-    $('fieldPruning').value = data.pruning || '';
-    $('fieldHumidity').value = data.humidity || '';
-    $('fieldSoil').value = data.soil || '';
-    $('fieldFertilizer').value = data.fertilizer || '';
-    $('fieldNaturalFertilizer').value = data.natural_fertilizer || '';
-    $('fieldExtraTips').value = data.extra_tips || '';
-    $('fieldObservations').value = data.observations || '';
-
-    const validLevels = ['Segura', 'Tóxica', 'Letal'];
-    $('fieldPetToxicity').value = validLevels.includes(data.pet_toxicity) ? data.pet_toxicity : '';
-    $('fieldPetWarning').value = data.pet_warning || '';
+    // Só preenche o que a IA respondeu: um campo sem resposta mantém o que já estava escrito.
+    const fill = (id, value) => { if (value !== undefined && value !== null && String(value).trim()) $(id).value = value; };
+    fill('specieScientific', data.scientific_name);
+    fill('fieldCategory', data.category);
+    fill('fieldLight', data.light);
+    fill('fieldWater', data.water);
+    fill('specieWaterDays', data.water_days);
+    fill('fieldPruning', data.pruning);
+    fill('fieldHumidity', data.humidity);
+    fill('fieldSoil', data.soil);
+    fill('fieldFertilizer', data.fertilizer);
+    fill('fieldNaturalFertilizer', data.natural_fertilizer);
+    fill('fieldExtraTips', data.extra_tips);
+    fill('fieldObservations', data.observations);
+    if (['Segura', 'Tóxica', 'Letal'].includes(data.pet_toxicity)) $('fieldPetToxicity').value = data.pet_toxicity;
+    fill('fieldPetWarning', data.pet_warning);
     toast('Ficha preenchida pela IA ✨');
   } catch (err) {
     toast('Erro ao consultar IA: ' + err.message, 'error');

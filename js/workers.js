@@ -1,9 +1,8 @@
 // Toda chamada de IA tenta as Workers em ordem (config.js). Se uma falhar (erro, cota esgotada, resposta
 // inválida ou demora demais), passa para a próxima. A última que funcionou passa a ser a primeira tentativa.
 //
-// Cada Worker pode falar um de dois "idiomas" — o app descobre sozinho e lembra qual:
-//  • 'legacy' (padrão, o das suas contas): POST JSON { prompt, imageBase64, mimeType } na raiz → { resposta: "texto" }
-//  • 'native' (worker-plantas.js): POST form-data em /diagnose-plant, /identify-plant, /auto-fill-plant → JSON pronto
+// Formato das Workers: POST em JSON { prompt, imageBase64?, mimeType? } na raiz → { resposta: "texto" }
+// (também aceita os formatos de resposta mais comuns: response, text, choices[0].message.content etc.).
 //
 // FOTOS (identificar / diagnosticar): nem toda conta de IA enxerga imagens — um modelo só de texto recebe o pedido sem a
 // foto e responde "não há planta na imagem". Por isso, antes de confiar numa conta para fotos, o app faz um TESTE
@@ -14,7 +13,6 @@ import { normText } from './utils.js';
 export { WORKERS };
 
 const LAST_OK_KEY = 'mp-last-ok-worker';
-const PROTO_KEY = 'mp-worker-proto';
 const VISION_KEY = 'mp-worker-vision';
 const VISION_TTL_MS = { yes: 14 * 86400000, no: 3 * 86400000 };   // quanto tempo vale um resultado do teste
 const PROBE_TIMEOUT_MS = 15000;
@@ -52,12 +50,18 @@ function snippet(text) {
   return String(text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 }
 
-// Faz o pedido (com limite de tempo) e lê o corpo UMA vez: JSON quando der, senão guarda um trecho do texto.
-async function request(url, options, timeoutMs = WORKER_TIMEOUT_MS) {
+const networkReason = (err) => err.name === 'AbortError' ? 'demorou demais'
+  : (err instanceof TypeError ? 'sem resposta (fora do ar, bloqueada ou sem CORS)' : err.message);
+
+// Envia { prompt, imagem? } a uma Worker (com limite de tempo) e lê o corpo UMA vez.
+async function ask(w, prompt, image, timeoutMs = WORKER_TIMEOUT_MS) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const response = await fetch(url, { ...options, signal: ctrl.signal });
+    const response = await fetch(w.url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, ...(image || {}) }), signal: ctrl.signal
+    });
     let text = '';
     try { text = await response.text(); } catch (e) { /* corpo ilegível */ }
     let data = null;
@@ -119,81 +123,51 @@ function makeCanary() {
 export async function probeVision(w) {
   const canary = makeCanary();
   if (!canary) return { cap: undefined, noCanary: true, error: 'este navegador não consegue gerar a imagem de teste' };
-  const img = splitDataURL(canary.dataURL);
   const prompt = 'Olhe a IMAGEM ANEXADA: ela tem um quadrado grande de uma cor e um número escrito embaixo. ' +
     'Responda SOMENTE com JSON: {"cor_do_quadrado":"<cor, em português>","numero":"<número escrito>"}. ' +
     'Se você não conseguir ver nenhuma imagem anexada, responda {"sem_imagem":true}.';
   try {
-    const { response, data, text } = await request(w.url, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, ...img })
-    }, PROBE_TIMEOUT_MS);
-    if (data && data.service === 'minhas-plantas') return { cap: true };   // Worker do próprio app: sempre com visão
+    const { response, data, text } = await ask(w, prompt, splitDataURL(canary.dataURL), PROBE_TIMEOUT_MS);
     if (!response.ok) return { cap: undefined, error: failureReason(response, data, text) };
     const answer = normText(extractText(data) || text);
-    const ok = (answer.includes(normText(canary.pt)) || answer.includes(canary.en)) && answer.includes(canary.number);
+    // palavra inteira: "red" não pode casar com "colored", nem "12" com "123"
+    const has = (word) => new RegExp(`(^|[^a-z0-9])${word}([^a-z0-9]|$)`).test(answer);
+    const ok = (has(normText(canary.pt)) || has(canary.en)) && has(canary.number);
     return { cap: ok, answer: snippet(answer) };
   } catch (err) {
-    return { cap: undefined, error: err.name === 'AbortError' ? 'demorou demais' : (err instanceof TypeError ? 'sem resposta (fora do ar, bloqueada ou sem CORS)' : err.message) };
+    return { cap: undefined, error: networkReason(err) };
   }
 }
 
 /** Testa todas as contas ao mesmo tempo (botão "Testar as contas de IA") e guarda o resultado. */
 export async function testWorkers() {
-  const protos = store(PROTO_KEY, {});
-  const out = await Promise.all(WORKERS.map(async (w) => {
+  return Promise.all(WORKERS.map(async (w) => {
     if (w.vision === false) return { name: w.name, cap: false, note: 'marcada como vision:false em config.js' };
-    const r = protos[w.name] === 'native' ? { cap: true } : await probeVision(w);
+    const r = await probeVision(w);
     if (r.cap !== undefined) saveVision(w.name, r.cap);
     return { name: w.name, ...r };
   }));
-  return out;
 }
 
-// path/buildOptions = idioma 'native'. legacy = { prompt, image (dataURL, opcional), parse(texto) → dados, judge(dados) } = idioma 'legacy'.
-// Com `legacy.image` a chamada é "de foto": só contas que enxergam imagens são usadas.
-// Devolve { data, worker } com a Worker que respondeu.
-export async function callWorkers(path, buildOptions, validate = () => true, onAttempt = () => {}, legacy = null) {
+/**
+ * Faz um pedido de IA tentando as Workers em ordem.
+ * req = { prompt, image? (dataURL), parse(texto) → dados, judge?(dados) → 'ok' | 'negative' | 'novision' }.
+ * Com `req.image` a chamada é "de foto": só contas que enxergam imagens são usadas.
+ * Devolve { data, worker } com a Worker que respondeu.
+ */
+export async function callWorkers(req, { validate = () => true, onAttempt = () => {} } = {}) {
   const failures = [];
-  const isImage = !!(legacy && legacy.image);
-  const judge = legacy && legacy.judge;
+  const isImage = !!req.image;
+  const img = isImage ? splitDataURL(req.image) : null;
   const list = orderedWorkers(isImage);
-  const protos = store(PROTO_KEY, {});
   let blind = 0; // quantas contas foram descartadas por não enxergar fotos
-
-  async function tryLegacy(w) {
-    const img = legacy.image ? splitDataURL(legacy.image) : null;
-    const body = { prompt: legacy.prompt, ...(img || {}) };
-    const { response, data, text } = await request(w.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    // Quem respondeu é um Worker no formato novo (worker-plantas.js): passa para o idioma 'native'.
-    if (data && data.service === 'minhas-plantas') return { switchTo: 'native' };
-    if (!response.ok) return { reason: failureReason(response, data, text) };
-    const answer = extractText(data) || (data ? '' : text);
-    if (!answer || !answer.trim()) return { reason: 'resposta vazia' };
-    let parsed;
-    try { parsed = legacy.parse(answer); } catch (e) { return { reason: `resposta ilegível (${e.message})` }; }
-    if (!validate(parsed)) return { reason: 'resposta em formato inesperado' };
-    return { data: parsed };
-  }
-
-  async function tryNative(w) {
-    const { response, data, text } = await request(w.url + path, { ...buildOptions() });
-    // 400 de um Worker do app = erro do pedido (ex.: foto ausente): não adianta tentar em outro.
-    if (response.status === 400 && data && data.service === 'minhas-plantas') {
-      throw Object.assign(new Error(data.error || 'Pedido inválido.'), { final: true });
-    }
-    if (response.ok && data && validate(data)) return { data };
-    return { reason: response.ok ? 'resposta em formato inesperado' : failureReason(response, data, text) };
-  }
 
   for (let i = 0; i < list.length; i++) {
     const w = list[i];
     onAttempt(w, i, list.length);
-    let mode = protos[w.name] || (legacy ? 'legacy' : 'native');
-    const reasons = [];
-
     try {
       // Porta da visão: antes de usar uma conta em foto, confirma que ela enxerga (uma vez; o resultado fica guardado).
-      if (isImage && mode === 'legacy') {
+      if (isImage) {
         let cap = visionCap(w.name);
         if (cap === undefined) {
           const pr = await probeVision(w);
@@ -207,32 +181,31 @@ export async function callWorkers(path, buildOptions, validate = () => true, onA
         }
       }
 
-      for (let step = 0; step < 2; step++) {
-        const r = mode === 'legacy' && legacy ? await tryLegacy(w) : await tryNative(w);
-        if (r.switchTo) { mode = r.switchTo; continue; }
-        if (r.data) {
-          if (isImage && judge && judge(r.data) === 'novision') {
+      const { response, data, text } = await ask(w, req.prompt, img);
+      let reason = '';
+      if (!response.ok) reason = failureReason(response, data, text);
+      else {
+        const answer = extractText(data) || (data ? '' : text);
+        if (!answer.trim()) reason = 'resposta vazia';
+        else {
+          let parsed;
+          try { parsed = req.parse(answer); } catch (e) { reason = `resposta ilegível (${e.message})`; }
+          if (!reason && !validate(parsed)) reason = 'resposta em formato inesperado';
+          if (!reason && isImage && req.judge && req.judge(parsed) === 'novision') {
             saveVision(w.name, false);
             blind++;
-            reasons.push('respondeu que não enxerga a foto (modelo só de texto) — pulada');
-            break;
+            reason = 'respondeu que não enxerga a foto (modelo só de texto) — pulada';
           }
-          save(LAST_OK_KEY, w.name);
-          if (protos[w.name] !== mode) { protos[w.name] = mode; save(PROTO_KEY, protos); }
-          if (isImage && mode === 'legacy' && visionCap(w.name) !== true) saveVision(w.name, true);
-          return { data: r.data, worker: w.name };
+          if (!reason) {
+            save(LAST_OK_KEY, w.name);
+            if (isImage && visionCap(w.name) !== true) saveVision(w.name, true);
+            return { data: parsed, worker: w.name };
+          }
         }
-        reasons.push(r.reason);
-        // Falhou no idioma lembrado: na primeira vez que vemos esta Worker, ainda tenta o outro idioma.
-        if (!protos[w.name] && legacy && mode === 'legacy' && step === 0 && /status (404|405|415)/.test(r.reason || '')) { mode = 'native'; continue; }
-        break;
       }
-      failures.push(`${w.name}: ${reasons.join(' / ') || 'sem resposta'}`);
-    } catch (err) {
-      if (err.final) throw err;
-      const reason = err.name === 'AbortError' ? 'demorou demais'
-        : (err instanceof TypeError ? 'sem resposta (fora do ar, bloqueada ou sem CORS)' : err.message);
       failures.push(`${w.name}: ${reason}`);
+    } catch (err) {
+      failures.push(`${w.name}: ${networkReason(err)}`);
     }
     console.warn(`Worker ${w.name} falhou (${(failures[failures.length - 1] || '').slice(w.name.length + 2)}); tentando a próxima da lista…`);
   }
