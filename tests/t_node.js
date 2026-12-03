@@ -51,9 +51,10 @@ const iso = (n) => new Date(Date.now() + n * 86400000).toISOString();
 
   console.log('2) Service worker');
   const swSrc = fs.readFileSync(ROOT + '/sw.js', 'utf8');
+  const CACHE_NOW = /const CACHE = '([^']+)'/.exec(swSrc)[1];
   function makeSW({ fetchImpl, existingClients = [], subscribed = true } = {}) {
     const listeners = {}, cacheStore = new Map(), shown = [], opened = [];
-    const caches = { open: async () => ({ addAll: async () => {}, put: async (req, res) => { cacheStore.set(typeof req === 'string' ? req : req.url, res); } }), keys: async () => ['minhas-plantas-v5', 'minhas-plantas-v6'], delete: async (k) => { cacheStore.set('deleted:' + k, 1); return true; }, match: async (req) => cacheStore.get(typeof req === 'string' ? req : req.url) };
+    const caches = { open: async () => ({ addAll: async () => {}, put: async (req, res) => { cacheStore.set(typeof req === 'string' ? req : req.url, res); } }), keys: async () => ['minhas-plantas-v5', CACHE_NOW], delete: async (k) => { cacheStore.set('deleted:' + k, 1); return true; }, match: async (req) => cacheStore.get(typeof req === 'string' ? req : req.url) };
     const self = {
       location: { href: 'https://app.test/sw.js?push=' + encodeURIComponent('https://push.test/'), origin: 'https://app.test' },
       addEventListener: (n, f) => { listeners[n] = f; }, skipWaiting: async () => {},
@@ -102,7 +103,7 @@ const iso = (n) => new Date(Date.now() + n * 86400000).toISOString();
   check('se ainda não há cópia, baixa e guarda para a próxima vez', res && res.ok === true && sw.cacheStore.has('https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js'));
   sw = makeSW({});
   await sw.fire('activate', {});
-  check('ativação apaga caches antigos', sw.cacheStore.has('deleted:minhas-plantas-v5') && !sw.cacheStore.has('deleted:minhas-plantas-v6'));
+  check('ativação apaga caches antigos', sw.cacheStore.has('deleted:minhas-plantas-v5') && !sw.cacheStore.has('deleted:' + CACHE_NOW));
 
   console.log('3) Contraste das cores (WCAG AA ≥ 4,5:1 para texto)');
   const css = fs.readFileSync(ROOT + '/style.src.css', 'utf8');

@@ -6,7 +6,7 @@ Faça na ordem. Cada etapa leva poucos minutos.
 ---
 
 ## 1. Colocar os arquivos no GitHub
-1. No repositório, apague os arquivos antigos que foram substituídos (`app.js`) e envie **todo o conteúdo** desta pasta (arquivos e a pasta `js/`), mantendo a estrutura.
+1. Envie **todo o conteúdo** desta pasta para o repositório (arquivos e a pasta `js/`), mantendo a estrutura.
 2. Em *Settings → Pages*, confirme que o site é publicado a partir da branch principal.
 3. Anote o endereço do site (algo como `https://SEU-USUARIO.github.io/Minhas-plantas-/`).
 

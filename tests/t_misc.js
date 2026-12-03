@@ -32,6 +32,7 @@ const readBlob = (w, blob) => new Promise((res, rej) => { const r = new w.FileRe
   w.setTheme('auto');
 
   console.log('2) Configurações');
+  app.CLOUDINARY.cloudName = ''; // simula conta sem Cloudinary
   await w.openSettings(); await tick(60);
   check('painel abre com nome, e-mail e inicial', g('drawerSettings').classList.contains('active') && /Ana Lima/.test(g('drawerSettings').textContent) && /ana@example.com/.test(g('drawerSettings').textContent));
   check('botões de tema com aria-pressed (automático marcado)', doc.querySelector('[data-theme-set="auto"]').getAttribute('aria-pressed') === 'true' && doc.querySelector('[data-theme-set="dark"]').getAttribute('aria-pressed') === 'false');
@@ -46,7 +47,7 @@ const readBlob = (w, blob) => new Promise((res, rej) => { const r = new w.FileRe
   w.exportBackup(); await tick(20);
   const dump = JSON.parse(await readBlob(w, lastBlob));
   check('arquivo de backup: nome com data, app/versão e todos os dados', /^minhas-plantas-backup-\d{4}-\d{2}-\d{2}\.json$/.test(downloads.at(-1).name) && dump.app === 'minhas-plantas' && dump.version === 2 && dump.species.length === 1 && dump.vases.length === 2);
-  check('backup guarda o id e não leva o ownerId', dump.species[0].id === 's1' && !('ownerId' in dump.species[0]) && !('firestoreId' in dump.vases[0]) && dump.vases[0].photoHistory.length === 2);
+  check('backup guarda o id e não leva o ownerId', dump.species[0].id === 's1' && !('ownerId' in dump.species[0]) && !('firestoreId' in dump.vases[0]) && dump.vases.find(v => v.id === 'v1').photoHistory.length === 2);
   const bad = (txt) => { try { w.parseBackup(txt); return null; } catch (e) { return e.message; } };
   check('arquivo inválido: mensagens claras', /ilegível/.test(bad('{nao json')) && /não parece ser um backup/.test(bad('{"app":"outro"}')) && /não parece/.test(bad(JSON.stringify({ app: 'minhas-plantas', species: 1, vases: [] }))));
   const parsed = w.parseBackup(JSON.stringify({ app: 'minhas-plantas', species: [{ id: 'a', name: 'X' }, { name: 'sem id' }], vases: [{ id: 'b', speciesId: 'a' }] }));

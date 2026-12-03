@@ -13,10 +13,38 @@ ASSETS = {
  '__DROP__': """<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2C7 9 5 12.5 5 15.5a7 7 0 0014 0C19 12.5 17 9 12 2z' fill='#5aa7c7'/><path d='M9 16a3 3 0 003 3' stroke='#ffffff' stroke-opacity='.7' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>""",
 }
 
+# Fundo do tema escuro: o mesmo desenho, com traço claro e mais suave
+ASSETS['__BGTILE_DARK__'] = ASSETS['__BGTILE__'].replace("stroke='#3a5335' stroke-opacity='.07'", "stroke='#b9d9b0' stroke-opacity='.045'")
+
+def minify(css):
+    """Compacta sem mudar o significado: tira comentários e espaços que não fazem diferença.
+    Textos entre aspas (como os ícones SVG embutidos) são preservados exatamente."""
+    out, i, n = [], 0, len(css)
+    while i < n:
+        c = css[i]
+        if c in '"\'':
+            j = i + 1
+            while j < n and css[j] != c:
+                j += 2 if css[j] == '\\' else 1
+            out.append(css[i:j + 1]); i = j + 1
+        elif css.startswith('/*', i):
+            i = css.index('*/', i + 2) + 2
+        else:
+            j = i
+            while j < n and css[j] not in '"\'' and not css.startswith('/*', j):
+                j += 1
+            chunk = re.sub(r'\s+', ' ', css[i:j])
+            chunk = re.sub(r' ?([{};,>~]) ?', r'\1', chunk)
+            chunk = chunk.replace(';}', '}')
+            out.append(chunk); i = j
+    return ''.join(out).strip() + '\n'
+
+
 css = open('style.src.css', encoding='utf-8').read()
 for k, v in ASSETS.items():
     css = css.replace(f'url({k})', uri(v))
 left = re.findall(r'url\(__[A-Z_]+__\)', css)
 assert not left, left
+css = minify(css)
 open('style.css', 'w', encoding='utf-8').write(css)
 print('style.css gerado:', len(css), 'bytes')

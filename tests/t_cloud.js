@@ -12,6 +12,8 @@ const iso = (d) => new Date(Date.now() - d * 86400000).toISOString();
   const cloudReply = (plan) => { w.fetch = async (url, opts) => { const fd = opts.body; calls.push({ url, preset: fd.get('upload_preset'), tags: fd.get('tags'), file: fd.get('file') }); const r = plan[calls.length - 1] || plan[plan.length - 1]; return { ok: r.status === 200, status: r.status, json: async () => r.body }; }; };
 
   console.log('1) Cloudinary sem configurar');
+  const CLOUD0 = { ...app.CLOUDINARY };
+  app.CLOUDINARY.cloudName = ''; app.CLOUDINARY.presets = ['c5wrwkf8', 'MyPlants'];
   check('sem cloud name, a foto continua como está (fica no documento)', (await w.storePhoto(IMG)).photo === IMG && !w.isCloudConfigured());
   check('compressão usa o limite pequeno quando não há Cloudinary', w.photoOptions(true).maxBytes === 95000);
 

@@ -9,34 +9,27 @@
   <meta name="theme-color" content="#2f4a2c" />
   <meta name="color-scheme" content="light dark" />
   <script>
-    /* Aplica o tema salvo antes de desenhar a página (evita o "flash" claro no modo escuro) */
     (function () {
+      var d = document.documentElement;
+      /* Aplica o tema salvo antes de desenhar a página (evita o "flash" claro no modo escuro) */
       try {
         var p = localStorage.getItem('minhasplantas_theme') || 'auto';
-        var dark = p === 'dark' || (p === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        document.documentElement.dataset.themePref = p;
-        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#10170f');
+        var dark = p === 'dark' || (p === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+        d.dataset.theme = dark ? 'dark' : 'light';
+        d.dataset.themePref = p;
+        if (dark) document.querySelector('meta[name="theme-color"]').content = '#10170f';
       } catch (e) {}
-    })();
-  </script>
-  <script>
-    /* Escolhe a abertura ANTES do primeiro desenho: "full" = muda brotando (só ao abrir o app no celular);
-       "quick" = brotinho curtinho (recarregar/atualizar a página, voltar, ou computador). */
-    (function () {
+      /* Abertura: "full" = muda brotando (só ao abrir o app no celular); "quick" = recarregar, voltar ou computador */
       var mode = 'quick';
       try {
-        var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+        var nav = performance.getEntriesByType('navigation')[0] || {};
         var again = nav.type === 'reload' || nav.type === 'back_forward';
-        var launched = sessionStorage.getItem('mp-launched') === '1';
-        var ua = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
-        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-        var small = Math.min(screen.width, screen.height) <= 900;
-        var mobile = ua || (coarse && small);
-        if (mobile && !launched && !again) mode = 'full';
+        var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+          (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 900);
+        if (mobile && !again && sessionStorage.getItem('mp-launched') !== '1') mode = 'full';
         sessionStorage.setItem('mp-launched', '1');
       } catch (e) {}
-      document.documentElement.dataset.splash = mode;
+      d.dataset.splash = mode;
     })();
   </script>
   <link rel="manifest" href="manifest.json" />
@@ -68,7 +61,7 @@
     <linearGradient id="mkPot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9592e"/><stop offset=".35" stop-color="#e0794a"/><stop offset=".65" stop-color="#d06a3d"/><stop offset="1" stop-color="#9c4a26"/></linearGradient>
     <linearGradient id="mkPotRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c4643a"/><stop offset=".4" stop-color="#ee8a5c"/><stop offset=".7" stop-color="#dc7448"/><stop offset="1" stop-color="#a95029"/></linearGradient>
     <linearGradient id="mkDrop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f4ff"/><stop offset=".5" stop-color="#6cc4ec"/><stop offset="1" stop-color="#2f8fc8"/></linearGradient>
-    <radialGradient id="mkShadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="mkGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e8ffd2" stop-opacity=".55"/><stop offset=".55" stop-color="#9be08a" stop-opacity=".15"/><stop offset="1" stop-color="#9be08a" stop-opacity="0"/></radialGradient><symbol id="mpMark" viewBox="0 0 128 128"><image href="logo-mark.png" x="0" y="0" width="128" height="128"/></symbol></defs></svg>
+    <radialGradient id="mkShadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="mkGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e8ffd2" stop-opacity=".55"/><stop offset=".55" stop-color="#9be08a" stop-opacity=".15"/><stop offset="1" stop-color="#9be08a" stop-opacity="0"/></radialGradient><g id="mkLeaf"><path d="M0 0C20 -5 46 -7 70 -4C52 19 18 17 0 0Z" fill="url(#mkLeafLow)"/><path d="M0 0C5 -19 36 -31 70 -4C46 -7 20 -5 0 0Z" fill="url(#mkLeafUp)"/><path d="M3 -.5C22 -5 46 -7 65 -4.2" fill="none" stroke="#1d6b34" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/></g><g id="mkLeafV"><use href="#mkLeaf"/><path d="M19 -4.2l8 -10M33 -5.6l9 -10M47 -6l8 -8M19 -3.6l6 9M33 -4.8l7.5 9M46 -5.4l6 7" fill="none" stroke="#1d6b34" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/></g><symbol id="mpMark" viewBox="0 0 128 128"><image href="logo-mark.png" x="0" y="0" width="128" height="128"/></symbol></defs></svg>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
 
   <!-- Abertura do app: vaso, gota e planta crescendo (CSS puro; toque para pular) -->
@@ -85,20 +78,20 @@
     <path d="M72 238H228" stroke="#7a3519" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
     <path d="M74 220C74 218 76 217 78 217H110" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
     <ellipse cx="150" cy="213" rx="84" ry="12" fill="#f09a70"/>
-    <ellipse cx="150" cy="214.500" rx="72" ry="8.800" fill="url(#mkSoil)"/>
-    <ellipse class="sp-wet" cx="150" cy="214.500" rx="72" ry="8.800" fill="#2a170d"/>
-    <path d="M100 216C118 220 182 220 200 216" stroke="#b98259" stroke-opacity=".5" stroke-width="1.600" fill="none" stroke-linecap="round"/>
+    <ellipse cx="150" cy="214.5" rx="72" ry="8.8" fill="url(#mkSoil)"/>
+    <ellipse class="sp-wet" cx="150" cy="214.5" rx="72" ry="8.8" fill="#2a170d"/>
+    <path d="M100 216C118 220 182 220 200 216" stroke="#b98259" stroke-opacity=".5" stroke-width="1.6" fill="none" stroke-linecap="round"/>
   </g>
-  <ellipse class="sp-ripple" cx="150" cy="214.500" rx="60" ry="7.400" fill="none" stroke="#e8f8ff" stroke-width="2.400"/>
+  <ellipse class="sp-ripple" cx="150" cy="214.5" rx="60" ry="7.4" fill="none" stroke="#e8f8ff" stroke-width="2.4"/>
   <g class="sp-plant">
     <path class="sp-stem" pathLength="1" d="M150 218C148 196 153 176 150 156C147 138 151 128 150 114" fill="none" stroke="url(#mkStem)" stroke-width="7" stroke-linecap="round"/>
-    <g class="sp-leaf" style="transform-origin:150px 178px;--d:2.2s"><g transform="translate(150 178) rotate(-20) scale(1.12)"><path d="M0 0C20 -5 46 -7 70 -4C52 19 18 17 0 0Z" fill="url(#mkLeafLow)"/><path d="M0 0C5 -19 36 -31 70 -4C46 -7 20 -5 0 0Z" fill="url(#mkLeafUp)"/><path d="M3 -.5C22 -5 46 -7 65 -4.2" fill="none" stroke="#1d6b34" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/><path d="M19 -4.2l8 -10M33 -5.6l9 -10M47 -6l8 -8M19 -3.6l6 9M33 -4.8l7.5 9M46 -5.4l6 7" fill="none" stroke="#1d6b34" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/></g></g><g class="sp-leaf" style="transform-origin:150px 182px;--d:2.32s"><g transform="translate(150 182) scale(-1 1) rotate(-24) scale(1.05)"><path d="M0 0C20 -5 46 -7 70 -4C52 19 18 17 0 0Z" fill="url(#mkLeafLow)"/><path d="M0 0C5 -19 36 -31 70 -4C46 -7 20 -5 0 0Z" fill="url(#mkLeafUp)"/><path d="M3 -.5C22 -5 46 -7 65 -4.2" fill="none" stroke="#1d6b34" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/><path d="M19 -4.2l8 -10M33 -5.6l9 -10M47 -6l8 -8M19 -3.6l6 9M33 -4.8l7.5 9M46 -5.4l6 7" fill="none" stroke="#1d6b34" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/></g></g><g class="sp-leaf" style="transform-origin:150px 143px;--d:2.62s"><g transform="translate(150 143) rotate(-42) scale(0.98)"><path d="M0 0C20 -5 46 -7 70 -4C52 19 18 17 0 0Z" fill="url(#mkLeafLow)"/><path d="M0 0C5 -19 36 -31 70 -4C46 -7 20 -5 0 0Z" fill="url(#mkLeafUp)"/><path d="M3 -.5C22 -5 46 -7 65 -4.2" fill="none" stroke="#1d6b34" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/><path d="M19 -4.2l8 -10M33 -5.6l9 -10M47 -6l8 -8M19 -3.6l6 9M33 -4.8l7.5 9M46 -5.4l6 7" fill="none" stroke="#1d6b34" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/></g></g><g class="sp-leaf" style="transform-origin:150px 147px;--d:2.74s"><g transform="translate(150 147) scale(-1 1) rotate(-40) scale(0.92)"><path d="M0 0C20 -5 46 -7 70 -4C52 19 18 17 0 0Z" fill="url(#mkLeafLow)"/><path d="M0 0C5 -19 36 -31 70 -4C46 -7 20 -5 0 0Z" fill="url(#mkLeafUp)"/><path d="M3 -.5C22 -5 46 -7 65 -4.2" fill="none" stroke="#1d6b34" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/><path d="M19 -4.2l8 -10M33 -5.6l9 -10M47 -6l8 -8M19 -3.6l6 9M33 -4.8l7.5 9M46 -5.4l6 7" fill="none" stroke="#1d6b34" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/></g></g><g class="sp-leaf" style="transform-origin:150px 118px;--d:3.0s"><g transform="translate(150 118) rotate(-88) scale(0.56)"><path d="M0 0C20 -5 46 -7 70 -4C52 19 18 17 0 0Z" fill="url(#mkLeafLow)"/><path d="M0 0C5 -19 36 -31 70 -4C46 -7 20 -5 0 0Z" fill="url(#mkLeafUp)"/><path d="M3 -.5C22 -5 46 -7 65 -4.2" fill="none" stroke="#1d6b34" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/></g></g>
+    <g class="sp-leaf" style="transform-origin:150px 178px;--d:2.2s"><g transform="translate(150 178) rotate(-20) scale(1.12)"><use href="#mkLeafV"/></g></g><g class="sp-leaf" style="transform-origin:150px 182px;--d:2.32s"><g transform="translate(150 182) scale(-1 1) rotate(-24) scale(1.05)"><use href="#mkLeafV"/></g></g><g class="sp-leaf" style="transform-origin:150px 143px;--d:2.62s"><g transform="translate(150 143) rotate(-42) scale(0.98)"><use href="#mkLeafV"/></g></g><g class="sp-leaf" style="transform-origin:150px 147px;--d:2.74s"><g transform="translate(150 147) scale(-1 1) rotate(-40) scale(0.92)"><use href="#mkLeafV"/></g></g><g class="sp-leaf" style="transform-origin:150px 118px;--d:3.0s"><g transform="translate(150 118) rotate(-88) scale(0.56)"><use href="#mkLeaf"/></g></g>
   </g>
   <path d="M133 217C139 210 161 210 167 217C160 221 140 221 133 217Z" fill="#7d5233"/>
   <g class="sp-splashes" fill="#8fd4f4"><circle class="sp-splash" cx="150" cy="208" r="3.2" style="--dx:-46px;--dy:-20px"/><circle class="sp-splash" cx="150" cy="208" r="2.6" style="--dx:-30px;--dy:-38px"/><circle class="sp-splash" cx="150" cy="208" r="2.2" style="--dx:-14px;--dy:-50px"/><circle class="sp-splash" cx="150" cy="208" r="2.2" style="--dx:14px;--dy:-50px"/><circle class="sp-splash" cx="150" cy="208" r="2.6" style="--dx:30px;--dy:-38px"/><circle class="sp-splash" cx="150" cy="208" r="3.2" style="--dx:46px;--dy:-20px"/></g>
   <g class="sp-dropwrap"><path class="sp-drop" d="M150 28C158 44 164 52 164 62A14 14 0 0 1 136 62C136 52 142 44 150 28Z" fill="url(#mkDrop)"/>
     <ellipse class="sp-drophl" cx="144" cy="60" rx="3" ry="6" transform="rotate(18 144 60)" fill="#fff" opacity=".7"/></g>
-  <g class="sp-sparks" fill="#fffbd6"><g transform="translate(86 150)"><path class="sp-spark" d="M0 -5L1.300 -1.300L5 0L1.300 1.300L0 5L-1.300 1.300L-5 0L-1.300 -1.300Z" style="--s:3.2s"/></g><g transform="translate(218 128)"><path class="sp-spark" d="M0 -5L1.300 -1.300L5 0L1.300 1.300L0 5L-1.300 1.300L-5 0L-1.300 -1.300Z" style="--s:3.5s"/></g><g transform="translate(104 92)"><path class="sp-spark" d="M0 -5L1.300 -1.300L5 0L1.300 1.300L0 5L-1.300 1.300L-5 0L-1.300 -1.300Z" style="--s:3.8s"/></g><g transform="translate(200 84)"><path class="sp-spark" d="M0 -5L1.300 -1.300L5 0L1.300 1.300L0 5L-1.300 1.300L-5 0L-1.300 -1.300Z" style="--s:3.4s"/></g><g transform="translate(62 206)"><path class="sp-spark" d="M0 -5L1.300 -1.300L5 0L1.300 1.300L0 5L-1.300 1.300L-5 0L-1.300 -1.300Z" style="--s:3.9s"/></g><g transform="translate(240 188)"><path class="sp-spark" d="M0 -5L1.300 -1.300L5 0L1.300 1.300L0 5L-1.300 1.300L-5 0L-1.300 -1.300Z" style="--s:4.1s"/></g><g transform="translate(150 66)"><path class="sp-spark" d="M0 -5L1.300 -1.300L5 0L1.300 1.300L0 5L-1.300 1.300L-5 0L-1.300 -1.300Z" style="--s:3.6s"/></g></g>
+  <g class="sp-sparks" fill="#fffbd6"><g transform="translate(86 150)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.2s"/></g><g transform="translate(218 128)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.5s"/></g><g transform="translate(104 92)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.8s"/></g><g transform="translate(200 84)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.4s"/></g><g transform="translate(62 206)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.9s"/></g><g transform="translate(240 188)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:4.1s"/></g><g transform="translate(150 66)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.6s"/></g></g>
 </svg>
       <div class="sp-title" aria-hidden="true">Minhas Plantas</div>
       <p>Preparando seu jardim…</p>
@@ -111,12 +104,12 @@
     <path d="M92 248C96 280 100 306 104 322" fill="none" stroke="#ffd2b3" stroke-opacity=".38" stroke-width="7" stroke-linecap="round"/>
     <rect x="66" y="212" width="168" height="34" rx="12" fill="url(#mkPotRim)"/>
     <ellipse cx="150" cy="213" rx="84" ry="12" fill="#f09a70"/>
-    <ellipse cx="150" cy="214.500" rx="72" ry="8.800" fill="url(#mkSoil)"/>
+    <ellipse cx="150" cy="214.5" rx="72" ry="8.8" fill="url(#mkSoil)"/>
   </g>
   <path class="sq-stem" pathLength="1" d="M150 218C148 204 152 192 150 176C148 166 150 158 150 150" fill="none" stroke="url(#mkStem)" stroke-width="8" stroke-linecap="round"/>
-  <g class="sq-leaf" style="transform-origin:150px 186px;--d:0.34s"><g transform="translate(150 186) rotate(-22) scale(0.95)"><path d="M0 0C20 -5 46 -7 70 -4C52 19 18 17 0 0Z" fill="url(#mkLeafLow)"/><path d="M0 0C5 -19 36 -31 70 -4C46 -7 20 -5 0 0Z" fill="url(#mkLeafUp)"/><path d="M3 -.5C22 -5 46 -7 65 -4.2" fill="none" stroke="#1d6b34" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/></g></g><g class="sq-leaf" style="transform-origin:150px 190px;--d:0.42s"><g transform="translate(150 190) scale(-1 1) rotate(-26) scale(0.88)"><path d="M0 0C20 -5 46 -7 70 -4C52 19 18 17 0 0Z" fill="url(#mkLeafLow)"/><path d="M0 0C5 -19 36 -31 70 -4C46 -7 20 -5 0 0Z" fill="url(#mkLeafUp)"/><path d="M3 -.5C22 -5 46 -7 65 -4.2" fill="none" stroke="#1d6b34" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/></g></g><g class="sq-leaf" style="transform-origin:150px 150px;--d:0.52s"><g transform="translate(150 150) rotate(-86) scale(0.55)"><path d="M0 0C20 -5 46 -7 70 -4C52 19 18 17 0 0Z" fill="url(#mkLeafLow)"/><path d="M0 0C5 -19 36 -31 70 -4C46 -7 20 -5 0 0Z" fill="url(#mkLeafUp)"/><path d="M3 -.5C22 -5 46 -7 65 -4.2" fill="none" stroke="#1d6b34" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/></g></g>
+  <g class="sq-leaf" style="transform-origin:150px 186px;--d:0.34s"><g transform="translate(150 186) rotate(-22) scale(0.95)"><use href="#mkLeaf"/></g></g><g class="sq-leaf" style="transform-origin:150px 190px;--d:0.42s"><g transform="translate(150 190) scale(-1 1) rotate(-26) scale(0.88)"><use href="#mkLeaf"/></g></g><g class="sq-leaf" style="transform-origin:150px 150px;--d:0.52s"><g transform="translate(150 150) rotate(-86) scale(0.55)"><use href="#mkLeaf"/></g></g>
   <path d="M133 217C139 210 161 210 167 217C160 221 140 221 133 217Z" fill="#7d5233"/>
-  <ellipse class="sq-ripple" cx="150" cy="214.500" rx="60" ry="7.400" fill="none" stroke="#e8f8ff" stroke-width="3"/>
+  <ellipse class="sq-ripple" cx="150" cy="214.5" rx="60" ry="7.4" fill="none" stroke="#e8f8ff" stroke-width="3"/>
   <path class="sq-drop" d="M184 84C192 100 198 108 198 118A14 14 0 0 1 170 118C170 108 176 100 184 84Z" fill="url(#mkDrop)"/>
 </svg>
       <p>Carregando…</p>
@@ -143,7 +136,7 @@
     </div>
   </main>
 
-  <!-- Pétalas e folhas decorativas flutuando no fundo (geradas pelo app.js) -->
+  <!-- Pétalas e folhas decorativas flutuando no fundo (geradas por js/ui/fx.js) -->
   <div class="petals" id="petals" aria-hidden="true"></div>
 
   <div class="app-layout">
@@ -429,7 +422,7 @@
             </div>
             <div>
               <div class="ai-placeholder" id="aiPlaceholder">
-                <div><div style="font-size:2.6rem;">🌿</div><p style="margin-top:.5rem;" id="aiPlaceholderText">O relatório aparecerá aqui depois da análise.</p></div>
+                <div><div class="ai-ph-ico">🌿</div><p id="aiPlaceholderText">O relatório aparecerá aqui depois da análise.</p></div>
               </div>
               <div id="aiResult" class="ai-result" aria-live="polite"></div>
             </div>
@@ -484,7 +477,7 @@
             <div class="form-group span-2">
               <label for="specieName">Nome popular</label>
               <input type="text" id="specieName" class="form-control" placeholder="Ex: Jiboia, Samambaia, Monstera" required />
-              <button type="button" class="btn btn-secondary" id="btnAutoFill" style="margin-top:.4rem; align-self:flex-start;" onclick="autoFillWithAI(this)">✨ Preencher ficha com IA</button>
+              <button type="button" class="btn btn-secondary btn-autofill" id="btnAutoFill" onclick="autoFillWithAI(this)">✨ Preencher ficha com IA</button>
             </div>
 
             <div class="form-group span-2">
@@ -599,7 +592,7 @@
             <div class="form-group"><label for="fieldPetWarning">Detalhes da toxicidade</label><textarea id="fieldPetWarning" class="form-control" rows="2" placeholder="Ex: Causa irritação na boca e vômitos"></textarea></div>
           </div>
 
-          <button type="submit" id="btnSaveSpecies" class="btn btn-primary" style="width:100%; padding:1rem; margin-top:.6rem;">Salvar espécie</button>
+          <button type="submit" id="btnSaveSpecies" class="btn btn-primary btn-block mt-1">Salvar espécie</button>
         </form>
       </div>
     </div>
@@ -657,7 +650,7 @@
             <small>Cada foto nova entra na galeria de evolução do vaso.</small>
           </div>
 
-          <button type="submit" id="btnSaveVase" class="btn btn-primary" style="width:100%; padding:1rem;">Salvar vaso</button>
+          <button type="submit" id="btnSaveVase" class="btn btn-primary btn-block">Salvar vaso</button>
         </form>
       </div>
     </div>
@@ -698,7 +691,7 @@
             <label for="logNotes">Observação / detalhes</label>
             <textarea id="logNotes" class="form-control" rows="3" placeholder="Ex: Regado com água de chuva, NPK 10-10-10…"></textarea>
           </div>
-          <button type="submit" id="btnSaveLog" class="btn btn-primary" style="width:100%; padding:1rem;">Salvar registro</button>
+          <button type="submit" id="btnSaveLog" class="btn btn-primary btn-block">Salvar registro</button>
         </form>
       </div>
     </div>
@@ -717,7 +710,7 @@
 
         <div>
           <div class="sec-title"><h4>📸 Galeria de evolução</h4>
-            <div style="display:flex; gap:.4rem; flex-wrap:wrap;">
+            <div class="sec-actions">
               <button class="btn btn-ghost" id="btnPlayEvolution" onclick="openLightboxEvolution()">▶ Ver evolução</button>
               <button class="btn btn-ghost" onclick="shareCurrentVase()">📤 Compartilhar</button>
               <label class="btn btn-secondary">📁 Galeria<input type="file" accept="image/*" hidden onchange="addGalleryPhoto(event)" /></label>
@@ -779,7 +772,7 @@
             <div class="form-group"><label for="pestDate">Detectada em</label><input type="date" id="pestDate" class="form-control" required /></div>
           </div>
           <div class="form-group"><label for="pestNotes">Observações</label><textarea id="pestNotes" class="form-control" rows="4" placeholder="Onde aparece, como estão as folhas, o que você já tentou…"></textarea></div>
-          <button type="submit" id="btnSavePest" class="btn btn-primary" style="width:100%; padding:1rem;">Registrar ocorrência</button>
+          <button type="submit" id="btnSavePest" class="btn btn-primary btn-block">Registrar ocorrência</button>
         </form>
       </div>
     </div>
@@ -811,7 +804,7 @@
           </div>
           <div class="form-group"><label for="treatNotes">Observações</label><textarea id="treatNotes" class="form-control" rows="3" placeholder="Dose, local da aplicação, como a planta reagiu…"></textarea></div>
           <label class="check-row"><input type="checkbox" id="treatResolve" /> <span>Com este tratamento, a praga foi resolvida</span></label>
-          <button type="submit" id="btnSaveTreatment" class="btn btn-primary" style="width:100%; padding:1rem; margin-top:1rem;">Salvar tratamento</button>
+          <button type="submit" id="btnSaveTreatment" class="btn btn-primary btn-block mt-2">Salvar tratamento</button>
         </form>
       </div>
     </div>
@@ -895,7 +888,7 @@
         <button class="lb-btn" id="lbVaseBtn" onclick="lbShowVaseEvolution()" aria-label="Ver evolução deste vaso" title="Ver evolução deste vaso" style="display:none">🪴</button>
         <button class="lb-btn" id="lbPlay" onclick="lbTogglePlay()" aria-label="Reproduzir evolução" title="Reproduzir evolução (espaço)">▶</button>
         <button class="lb-btn" id="lbZoom" onclick="lbToggleZoom()" aria-label="Zoom" title="Zoom (toque duplo)">🔍</button>
-        <a class="lb-btn" id="lbDownload" aria-label="Baixar foto" title="Baixar foto" download="planta.jpg" style="text-decoration:none; color:inherit;">⬇</a>
+        <a class="lb-btn" id="lbDownload" aria-label="Baixar foto" title="Baixar foto" download="planta.jpg">⬇</a>
         <button class="lb-btn danger" onclick="lbDelete()" aria-label="Excluir foto" title="Excluir foto">🗑</button>
         <button class="lb-btn" id="lbClose" onclick="closeLightbox()" aria-label="Fechar" title="Fechar (Esc)">✕</button>
       </div>
