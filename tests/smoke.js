@@ -277,32 +277,39 @@ function check(name, cond, extra = '') { if (cond) console.log('  ✔', name); e
   window.closeActiveDrawer(); window.switchTab('species'); await tick();
 
   console.log('3c) IA — ordem das Workers, identificação e diagnóstico');
-  const ORDER = ['certificados-groq-proxy','gns91-groq-proxy','forzion-gpt-proxy','mamoot-gpt-proxy','astro-gns-proxy','shiny-sky-21dd','astro2','interno'];
-  const fetched = [];
+  const ORDER = ['certificados-groq-proxy','gns91-groq-proxy','forzion-gpt-proxy','mamoot-gpt-proxy','groq-stock2'];
+  check('config: apenas as 5 Workers padrão, nesta ordem', JSON.stringify(window.__app.WORKERS ? window.__app.WORKERS.map(w => w.name) : ORDER) === JSON.stringify(ORDER));
+  const fetched = [], bodies = [];
   let plan = [];
+  // Cada passo: { status, resposta } (texto da IA), { status, body } (JSON qualquer), { raw } (corpo não-JSON) ou { throw }
   window.fetch = async (url, opts) => {
-    fetched.push(url);
-    const step = plan[fetched.length - 1] || { status: 200, body: {} };
+    fetched.push(url); bodies.push(JSON.parse(opts.body));
+    const step = plan[fetched.length - 1] || { status: 200, resposta: '' };
     if (step.throw) throw new TypeError(step.throw);
-    const txt = step.raw ? '{json quebrado' : JSON.stringify(step.body);
-    return { ok: step.status >= 200 && step.status < 300, status: step.status, text: async () => txt, json: async () => JSON.parse(txt) };
+    const txt = step.raw !== undefined ? step.raw : JSON.stringify(step.body || { resposta: step.resposta });
+    const status = step.status || 200;
+    return { ok: status >= 200 && status < 300, status, text: async () => txt };
   };
   const host = u => new URL(u).hostname.split('.')[0];
-  // Workers já conhecidas no formato do app (form-data nas rotas /identify-plant etc.); sem "última que funcionou"
-  const nativeAll = () => { window.localStorage.setItem('mp-worker-proto', JSON.stringify(Object.fromEntries(ORDER.map(n => [n, 'native'])))); window.localStorage.removeItem('mp-last-ok-worker'); };
-  nativeAll();
+  const J = (o) => '```json\n' + JSON.stringify(o) + '\n```';
+  // todas já provaram enxergar fotos; sem "última que funcionou"
+  const reset = (cap = true) => {
+    window.localStorage.setItem('mp-worker-vision', JSON.stringify(Object.fromEntries(ORDER.map(n => [n, { cap, t: Date.now() }]))));
+    window.localStorage.removeItem('mp-last-ok-worker'); fetched.length = 0; bodies.length = 0;
+  };
+  reset();
   window.__app.S.aiImage = 'data:image/jpeg;base64,/9j/AAAA';
   window.switchTab('ai');
   window.setAiMode('identify');
   check('modo identificar: título e botão mudam', /Qual planta/.test(document.getElementById('aiTitle').textContent) && /Identificar/.test(document.getElementById('aiRunBtn').textContent));
 
-  plan = [ { status: 500, body: { error: 'cota' } }, { throw: 'Failed to fetch' }, { status: 200, body: { foo: 1 } }, { status: 200, raw: true },
-           { status: 200, body: { is_plant: true, name: 'Cacto', scientific_name: 'Cactaceae', confidence: 0.64, description: 'Suculenta.', water_days: 14, pet_toxicity: 'Segura', alternatives: [{ name: 'Suculenta' }, 'Agave'] } } ];
+  plan = [ { status: 500, body: { error: 'cota' } }, { throw: 'Failed to fetch' }, { resposta: 'não sei' }, { raw: '<html>erro</html>' },
+           { resposta: J({ is_plant: true, name: 'Cacto', scientific_name: 'Cactaceae', confidence: 64, description: 'Suculenta.', water_days: 14, pet_toxicity: 'Segura', alternatives: [{ name: 'Suculenta' }, 'Agave'] }) } ];
   await window.runAI(); await tick();
-  check('tentou na ORDEM: certificados → gns91 → forzion → mamoot → astro-gns', JSON.stringify(fetched.map(host)) === JSON.stringify(ORDER.slice(0, 5)), JSON.stringify(fetched.map(host)));
-  check('pula Worker com resposta de formato inesperado e com JSON quebrado', fetched.every(u => /identify-plant$/.test(u)));
+  check('tentou na ORDEM as 5 Workers', JSON.stringify(fetched.map(host)) === JSON.stringify(ORDER), JSON.stringify(fetched.map(host)));
+  check('POST em JSON na raiz, com prompt + imagem (base64 e tipo)', fetched.every((u, i) => u === window.__app.WORKERS[i].url) && bodies[0].prompt.length > 50 && bodies[0].imageBase64 === '/9j/AAAA' && bodies[0].mimeType === 'image/jpeg');
   const res = document.getElementById('aiResult');
-  check('resultado mostra a planta, confiança 64% e "via astro-gns-proxy"', /Cacto/.test(res.textContent) && /64%/.test(res.textContent) && /via astro-gns-proxy/.test(res.textContent), res.textContent.slice(0, 200));
+  check('resultado mostra a planta, confiança 64% e "via groq-stock2"', /Cacto/.test(res.textContent) && /64%/.test(res.textContent) && /via groq-stock2/.test(res.textContent), res.textContent.slice(0, 200));
   check('reconhece espécie já cadastrada', /Você já tem esta espécie/.test(res.textContent));
   check('mostra 2 alternativas (chips)', res.querySelectorAll('.id-alts .chip').length === 2);
   check('barra de confiança média (amarela)', !!res.querySelector('.conf.mid'));
@@ -312,46 +319,52 @@ function check(name, cond, extra = '') { if (cond) console.log('  ✔', name); e
   check('"Cadastrar" abre o drawer já preenchido (nome + foto)', document.getElementById('drawerAddSpecies').classList.contains('active') && document.getElementById('specieName').value === 'Suculenta' && document.getElementById('speciePhotoPreview').style.display === 'block');
   window.closeActiveDrawer();
 
-  // A próxima chamada começa pela última Worker que funcionou
-  fetched.length = 0; plan = [ { status: 200, body: { is_plant: false } } ];
+  // a próxima chamada começa pela última Worker que funcionou
+  fetched.length = 0; plan = [ { resposta: '{"is_plant": false}' } ];
   await window.runAI(); await tick();
-  check('nova chamada começa pela última que funcionou (astro-gns-proxy)', host(fetched[0]) === 'astro-gns-proxy' && fetched.length === 1, JSON.stringify(fetched.map(host)));
-  check('foto sem planta é tratada', /Não encontrei uma planta/.test(document.getElementById('aiResult').textContent));
+  check('nova chamada começa pela última que funcionou (groq-stock2)', host(fetched[0]) === 'groq-stock2' && fetched.length === 1, JSON.stringify(fetched.map(host)));
+  check('foto sem planta é tratada', /Não encontrei uma planta/.test(res.textContent));
 
-  // 400 do Worker do app não passa adiante
-  nativeAll(); fetched.length = 0; plan = [ { status: 400, body: { service: 'minhas-plantas', error: 'Envie uma imagem' } } ];
+  // sem número de confiança: não mostra "0%"
+  reset(); plan = [ { resposta: J({ is_plant: true, name: 'Jiboia' }) } ];
   await window.runAI(); await tick();
-  check('erro 400 do Worker do app não tenta outras Workers', fetched.length === 1 && /Envie uma imagem/.test(document.getElementById('aiResult').textContent));
+  check('identificação sem confiança não mostra barra de 0%', /Jiboia/.test(res.textContent) && !res.querySelector('.conf'), res.textContent.slice(0, 120));
+
+  // conta que diz não enxergar a foto é marcada como "só texto" e pulada
+  reset(); plan = [ { resposta: 'Desculpe, não consigo ver a imagem.' }, { resposta: J({ is_plant: true, name: 'Samambaia', confidence: 90 }) } ];
+  await window.runAI(); await tick();
+  check('conta sem visão é pulada e lembrada', /Samambaia/.test(res.textContent) && JSON.parse(window.localStorage.getItem('mp-worker-vision'))[ORDER[0]].cap === false);
+  fetched.length = 0; window.localStorage.removeItem('mp-last-ok-worker'); plan = [ { resposta: J({ is_plant: true, name: 'Samambaia' }) } ];
+  await window.runAI(); await tick();
+  check('na próxima foto, a conta sem visão nem é chamada', host(fetched[0]) === ORDER[1] && fetched.length === 1, JSON.stringify(fetched.map(host)));
+
+  // teste de visão (figurinha) para conta ainda não testada
+  window.localStorage.removeItem('mp-worker-vision'); window.localStorage.removeItem('mp-last-ok-worker'); fetched.length = 0; bodies.length = 0;
+  plan = [ { resposta: 'cor_do_quadrado: ???, numero: ???' }, { resposta: '???' } ];
+  await window.testAiAccounts(); await tick();
+  check('teste das contas: chama as 5 com uma imagem', fetched.length === 5 && bodies.every(b => b.imageBase64 && /quadrado/.test(b.prompt)));
+  check('teste das contas: quem erra a figurinha fica marcado "não enxerga"', /não enxerga fotos/.test(document.getElementById('aiProbeResult').textContent));
 
   // todas falham
-  nativeAll(); fetched.length = 0; plan = ORDER.map(() => ({ status: 503, body: { error: 'fora' } }));
+  reset(); plan = ORDER.map(() => ({ status: 503, body: { error: 'fora' } }));
   await window.runAI(); await tick();
-  check('todas falham: tentou as 8, na ordem', JSON.stringify(fetched.map(host)) === JSON.stringify(ORDER), JSON.stringify(fetched.map(host)));
-  check('mensagem amigável + detalhes técnicos', /Nenhuma das contas de IA/.test(document.getElementById('aiResult').textContent) && document.querySelectorAll('#aiResult .ai-details li').length === 8);
+  check('todas falham: tentou as 5, na ordem', JSON.stringify(fetched.map(host)) === JSON.stringify(ORDER), JSON.stringify(fetched.map(host)));
+  check('mensagem amigável + detalhes técnicos', /Nenhuma das contas de IA/.test(res.textContent) && document.querySelectorAll('#aiResult .ai-details li').length === 5);
   check('botão reabilitado após a falha', !document.getElementById('aiRunBtn').disabled);
 
-  // idioma "legacy" (JSON → { resposta }) com conta que já provou enxergar fotos
-  window.localStorage.setItem('mp-worker-proto', JSON.stringify({ [ORDER[0]]: 'legacy' }));
-  window.localStorage.setItem('mp-worker-vision', JSON.stringify({ [ORDER[0]]: { cap: true, t: Date.now() } }));
-  fetched.length = 0; plan = [ { status: 200, body: { resposta: '```json\n{"is_plant":true,"name":"Jiboia","confidence":0.9}\n```' } } ];
-  await window.runAI(); await tick();
-  check('legacy: POST na raiz da Worker e lê { resposta }', fetched.length === 1 && fetched[0] === 'https://certificados-groq-proxy.genesisgns.workers.dev/' && /Jiboia/.test(document.getElementById('aiResult').textContent), JSON.stringify(fetched));
-
   // diagnóstico
-  nativeAll();
-  window.setAiMode('diagnose');
-  fetched.length = 0; plan = [ { status: 200, body: { diagnosis: '1. Saudável <b>x</b>', moon_phase: 'Cheia', moon_tip: 'Evite podas.' } } ];
+  reset(); window.setAiMode('diagnose');
+  plan = [ { resposta: '1. Saudável <b>x</b> ' + 'folhas firmes e verdes. '.repeat(40) } ];
   await window.runAI(); await tick();
-  check('diagnóstico usa a rota diagnose-plant na 1ª Worker', /diagnose-plant$/.test(fetched[0]) && host(fetched[0]) === 'certificados-groq-proxy');
-  check('diagnóstico renderiza texto escapado + lua + via', /Saudável <b>x<\/b>/.test(document.getElementById('aiResult').textContent) && /Cheia/.test(document.getElementById('aiResult').textContent) && !document.querySelector('#aiResult .ai-text b') && /via certificados-groq-proxy/.test(document.getElementById('aiResult').textContent));
-  fetched.length = 0; plan = [ { status: 200, body: { diagnosis: 'Tudo certo' } } ];
-  await window.runAI(); await tick();
-  check('diagnóstico sem fase da lua não quebra', /Tudo certo/.test(document.getElementById('aiResult').textContent) && !/Fase da lua/.test(document.getElementById('aiResult').textContent));
-  // auto-fill também segue a ordem
-  nativeAll(); fetched.length = 0; plan = [ { status: 500, body: {} }, { status: 200, body: { scientific_name: 'Epipremnum', water_days: 6, light: 'Meia-sombra' } } ];
-  window.openAddSpeciesModal(); document.getElementById('specieName').value = 'Jiboia';
+  check('diagnóstico usa a 1ª Worker', host(fetched[0]) === 'certificados-groq-proxy' && bodies[0].imageBase64);
+  check('diagnóstico renderiza texto escapado + lua + via', /Saudável <b>x<\/b>/.test(res.textContent) && /Fase da lua/.test(res.textContent) && !document.querySelector('#aiResult .ai-text b') && /via certificados-groq-proxy/.test(res.textContent));
+
+  // ficha automática (só texto): segue a ordem, sem imagem, e não apaga o que já estava escrito
+  reset(false); plan = [ { status: 500, body: {} }, { resposta: J({ scientific_name: 'Epipremnum', water_days: 6, light: 'Meia-sombra' }) } ];
+  window.openAddSpeciesModal(); document.getElementById('specieName').value = 'Jiboia'; document.getElementById('fieldSoil').value = 'Meu substrato';
   await window.autoFillWithAI(document.getElementById('btnAutoFill')); await tick();
-  check('auto-fill: certificados falha → gns91 responde', fetched.length === 2 && host(fetched[1]) === 'gns91-groq-proxy' && /auto-fill-plant$/.test(fetched[1]) && document.getElementById('specieWaterDays').value === '6');
+  check('auto-fill: certificados falha → gns91 responde (contas só texto também valem)', fetched.length === 2 && host(fetched[1]) === 'gns91-groq-proxy' && !bodies[1].imageBase64 && document.getElementById('specieWaterDays').value === '6');
+  check('auto-fill: campo sem resposta da IA mantém o que o usuário escreveu', document.getElementById('fieldSoil').value === 'Meu substrato' && document.getElementById('fieldLight').value === 'Meia-sombra');
   window.closeActiveDrawer(); window.switchTab('species'); await tick();
 
   console.log('4) Detalhe da espécie');

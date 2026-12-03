@@ -40,8 +40,13 @@ Faça na ordem. Cada etapa leva poucos minutos.
    - **iPhone**: abra o site no Safari → Compartilhar → **Adicionar à Tela de Início**, e ative as notificações pelo app instalado (iOS 16.4 ou mais novo).
 
 ## 6. IAs (diagnóstico, identificar planta, ficha automática)
-As Workers de IA continuam na ordem definida em `js/config.js`/`js/workers.js`. Cada uma precisa responder às rotas
-`auto-fill-plant`, `diagnose-plant` e `identify-plant` (o arquivo `worker-plantas.js` é um exemplo completo).
+As Workers de IA ficam em `js/config.js` (lista `WORKERS`), em ordem de prioridade. Padrão: `certificados-groq-proxy`,
+`gns91-groq-proxy`, `forzion-gpt-proxy`, `mamoot-gpt-proxy` e `groq-stock2`.
+- Cada Worker recebe `POST` em JSON `{ prompt, imageBase64?, mimeType? }` no endereço raiz e devolve `{ resposta: "texto" }`.
+- Se uma falhar, o app tenta a próxima; a última que funcionou passa a ser a primeira tentativa.
+- Fotos (identificar/diagnosticar) só vão para contas que enxergam imagens. O botão **🔧 Testar as contas de IA**
+  (aba de IA) mostra quais enxergam. A ficha automática funciona em todas.
+- Para tirar uma conta das fotos de vez, acrescente `vision: false` nela em `js/config.js`.
 
 ---
 
@@ -53,6 +58,7 @@ As Workers de IA continuam na ordem definida em `js/config.js`/`js/workers.js`. 
 | Entra, mas aparece “Sem permissão no banco de dados” | Etapa 3: regras publicadas? Conta correta? |
 | Foto não envia / “cloud name incorreto” | Etapa 4, item 1 |
 | “Preset não encontrado” | Confira o nome do preset e se está como **Unsigned** |
+| IA: “Nenhuma das contas respondeu” | Aba de IA → *Ver detalhes técnicos* mostra o motivo de cada Worker |
 | Notificação não chega | Teste pelo botão do app; no iPhone use o app instalado; confira `PUSH_URL` e o KV `PUSH_KV` |
 
 ## Limites do plano gratuito (folga grande para uso pessoal)

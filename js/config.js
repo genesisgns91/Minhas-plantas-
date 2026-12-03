@@ -24,7 +24,8 @@ export const CLOUDINARY = {
 export const PUSH_URL = '';
 
 // ==================== IAs (Cloudflare Workers) — ORDEM DE PRIORIDADE ====================
-// Cada chamada de IA começa pela primeira e, se ela não responder, passa para a próxima.
+// Cada Worker recebe POST em JSON { prompt, imageBase64?, mimeType? } e devolve { resposta: "texto" }.
+// Cada chamada de IA começa pela primeira (ou pela última que funcionou) e, se ela não responder, passa para a próxima.
 // Para mudar a prioridade, basta reordenar a lista. As URLs terminam com "/".
 // Fotos (identificar planta / diagnóstico): o app testa sozinho quais contas enxergam imagens (botão "Testar as contas de IA"
 // na aba de IA mostra o resultado). Se já souber que uma conta é só de texto, acrescente `vision: false` nela para nunca usá-la em fotos.
@@ -33,10 +34,7 @@ export const WORKERS = [
   { name: 'gns91-groq-proxy',        url: 'https://gns91-groq-proxy.genesisgns.workers.dev/' },
   { name: 'forzion-gpt-proxy',       url: 'https://forzion-gpt-proxy.genesisgns.workers.dev/' },
   { name: 'mamoot-gpt-proxy',        url: 'https://mamoot-gpt-proxy.genesisgns.workers.dev/' },
-  { name: 'astro-gns-proxy',         url: 'https://astro-gns-proxy.genesisgns.workers.dev/' },
-  { name: 'shiny-sky-21dd',          url: 'https://shiny-sky-21dd.genesisgns.workers.dev/' },
-  { name: 'astro2',                  url: 'https://astro2.genesisgns.workers.dev/' },
-  { name: 'interno',                 url: 'https://interno.genesisgns.workers.dev/' }
+  { name: 'groq-stock2',             url: 'https://groq-stock2.almatie-stock2.workers.dev/' }
 ];
 
 export const WORKER_TIMEOUT_MS = 25000;

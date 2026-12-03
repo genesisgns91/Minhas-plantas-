@@ -3,7 +3,6 @@ import { $, esc, normText, plural } from './utils.js';
 import { WORKERS, callWorkers, testWorkers } from './workers.js';
 import { diagnoseRequest, identifyRequest } from './prompts.js';
 import { toast } from './ui/feedback.js';
-import { dataURLToBlob } from './images.js';
 import { petToxicityIcon } from './care.js';
 import { setNavActive } from './nav.js';
 import { openAddSpeciesModal, openSpeciesDetail } from './species.js';
@@ -64,15 +63,10 @@ export async function runAI() {
   const btn = $('aiRunBtn');
   btn.disabled = true;
   const onAttempt = aiLoading();
-  const buildOptions = () => {
-    const fd = new FormData();
-    fd.append('file', dataURLToBlob(S.aiImage), 'planta.jpg');
-    return { method: 'POST', body: fd };
-  };
 
   try {
-    if (S.aiMode === 'identify') await runIdentify(buildOptions, onAttempt);
-    else await runDiagnosis(buildOptions, onAttempt);
+    if (S.aiMode === 'identify') await runIdentify(onAttempt);
+    else await runDiagnosis(onAttempt);
   } catch (err) {
     aiFailure(err);
   } finally {
@@ -83,10 +77,9 @@ export async function runAI() {
 
 const NO_PLANT_HELP = 'Tente outra foto: de perto, com boa luz, mostrando folhas ou flores. Se você tem certeza de que há uma planta na foto, toque em “🔧 Testar as contas de IA”: pode ser que alguma conta não leia imagens.';
 
-async function runDiagnosis(buildOptions, onAttempt) {
-  const req = diagnoseRequest();
-  const { data, worker } = await callWorkers('diagnose-plant', buildOptions, (d) => d && typeof d.diagnosis === 'string' && d.diagnosis.trim(), onAttempt,
-    { ...req, image: S.aiImage });
+async function runDiagnosis(onAttempt) {
+  const req = { ...diagnoseRequest(), image: S.aiImage };
+  const { data, worker } = await callWorkers(req, { validate: (d) => d && typeof d.diagnosis === 'string' && d.diagnosis.trim(), onAttempt });
   if (req.judge(data) === 'negative') {
     $('aiResult').innerHTML = `<h4>🤔 Não encontrei uma planta nessa foto</h4>
       <p>${esc(data.diagnosis)}</p><p class="muted">${esc(NO_PLANT_HELP)}</p>
@@ -117,6 +110,7 @@ function findSpeciesMatch(c) {
 }
 
 function confidencePct(c) {
+  if (c === null || c === undefined || c === '') return null;
   if (typeof c === 'number') return Math.round(Math.max(0, Math.min(100, c <= 1 ? c * 100 : c)));
   const n = parseFloat(String(c || '').replace(',', '.'));
   if (!isNaN(n)) return confidencePct(n);
@@ -143,10 +137,9 @@ function normalizeIdentify(d) {
   return { is_plant: d.is_plant !== false, main, alts };
 }
 
-async function runIdentify(buildOptions, onAttempt) {
-  const { data, worker } = await callWorkers('identify-plant', buildOptions,
-    (d) => d && (d.no_image || d.is_plant === false || d.name || d.common_name || d.plant_name), onAttempt,
-    { ...identifyRequest(), image: S.aiImage });
+async function runIdentify(onAttempt) {
+  const { data, worker } = await callWorkers({ ...identifyRequest(), image: S.aiImage },
+    { validate: (d) => d && (d.no_image || d.is_plant === false || d.name), onAttempt });
   S.lastIdentify = { ...normalizeIdentify(data), worker };
   renderIdentify();
 }
@@ -262,7 +255,7 @@ export async function testAiAccounts(btn) {
     }).join('');
     const foot = ok
       ? `${plural(ok, 'conta enxerga', 'contas enxergam')} fotos e será usada para identificar e diagnosticar.`
-      : 'Nenhuma conta provou enxergar fotos. É preciso uma Worker ligada a um modelo de visão (por exemplo Gemini, ou Llama com visão no Groq — veja worker-plantas.js).';
+      : 'Nenhuma conta provou enxergar fotos. É preciso uma Worker ligada a um modelo de visão (por exemplo Gemini, ou Llama com visão no Groq).';
     box.innerHTML = `<h4>🔧 Teste das contas de IA</h4><ul class="ai-probe-list">${rows}</ul><p class="muted">${esc(foot)}</p>`;
   } catch (err) {
     box.innerHTML = `<p>Não foi possível testar agora: ${esc(err.message)}</p>`;

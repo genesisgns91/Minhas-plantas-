@@ -26,7 +26,6 @@ js/
   filters.js · dashboard.js · agenda.js · nav.js
   ai.js · workers.js · share.js · backup.js · excel.js
   notifications.js · theme.js · utils.js · ui/
-worker-plantas.js     exemplo de Worker de IA (3 rotas: ficha, diagnóstico, identificar)
 worker-push.js        Worker das notificações
 firestore.rules       regras de segurança (com migração)  ·  firestore.rules.estrito
 tests/                testes automáticos
