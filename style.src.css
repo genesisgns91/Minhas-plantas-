@@ -944,56 +944,67 @@ textarea.form-control { resize: vertical; min-height: 70px; }
 body.auth-loading .app-layout, body.auth-loading .bottom-nav, body.signed-out .app-layout, body.signed-out .bottom-nav, body.signed-out .petals { display: none !important; }
 
 .splash { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; overflow: hidden;
-  background: radial-gradient(520px 320px at 80% 8%, rgba(233, 168, 181, .2), transparent 70%), radial-gradient(420px 300px at 10% 95%, rgba(143, 207, 128, .16), transparent 70%), linear-gradient(160deg, var(--side-a), var(--side-c)); }
-.splash.splash-out { animation: spOut .75s cubic-bezier(.4, 0, .2, 1) forwards; pointer-events: none; }
+  /* mesma cor da tela que o celular mostra antes do app abrir (manifest.json: background_color), com uma luz suave atrás da cena */
+  background: radial-gradient(circle at 50% 40%, #33502f 0, #24391f 52%, #1b2d1a 100%); }
+.splash.splash-out { animation: spOut .7s cubic-bezier(.4, 0, .2, 1) forwards; pointer-events: none; }
+.splash.splash-out .sp-stage, .splash.splash-out .sp-quick-only { transition: transform .7s cubic-bezier(.4, 0, .2, 1); transform: translateY(-18px) scale(.97); }
 .sp-stage { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: 1rem; text-align: center; }
-.sp-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.9rem, 8vw, 2.7rem); font-weight: 700; letter-spacing: .02em; text-shadow: 0 4px 18px rgba(0, 0, 0, .3); margin-top: -.6rem; animation: spTitle 1s 3.3s cubic-bezier(.2, .8, .2, 1) both; }
-.sp-stage p { margin: 0; font-size: .95rem; font-weight: 500; opacity: .85; animation: spFade .8s 3.9s ease both; }
-/* Abertura curta (recarregar/atualizar) × completa (abrir o app no celular) */
+.sp-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.9rem, 8vw, 2.7rem); font-weight: 700; letter-spacing: .02em; text-shadow: 0 4px 18px rgba(0, 0, 0, .3); margin-top: -.4rem; animation: spTitle 1.1s 3.75s cubic-bezier(.2, .8, .2, 1) both; }
+.sp-stage p { margin: 0; font-size: .95rem; font-weight: 500; opacity: .85; animation: spFade .8s 4.25s ease both; }
+
 html:not([data-splash="quick"]) .sp-quick-only { display: none; }
 html[data-splash="quick"] .sp-full-only { display: none; }
 .sp-quick-only { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
 .sp-quick-only p { margin: 0; font-size: .85rem; font-weight: 500; opacity: .85; animation: spFade .3s .35s ease both; }
-html[data-splash="quick"] .splash.splash-out { animation-duration: .28s; }
-@keyframes spTitle { from { opacity: 0; transform: translateY(18px); letter-spacing: .32em; filter: blur(8px); } to { opacity: 1; transform: none; letter-spacing: .02em; filter: blur(0); } }
+html[data-splash="quick"] .splash.splash-out { animation-duration: .32s; }
+@keyframes spTitle { from { opacity: 0; transform: translateY(14px); letter-spacing: .24em; filter: blur(6px); } to { opacity: 1; transform: none; letter-spacing: .02em; filter: blur(0); } }
 @keyframes spFade { from { opacity: 0; } to { opacity: .85; } }
-@keyframes spOut { to { opacity: 0; transform: scale(1.08); visibility: hidden; } }
+@keyframes spOut { to { opacity: 0; visibility: hidden; } }
 
-.sp-svg { width: min(78vw, 340px); height: auto; overflow: visible; filter: drop-shadow(0 16px 24px rgba(0, 0, 0, .3)); }
-.sp-glow { transform-origin: 150px 160px; animation: spGlowIn 2s 1.6s cubic-bezier(.2, .7, .2, 1) both, spPulse 3.4s 3.8s ease-in-out infinite; }
-.sp-shadow { transform-origin: 150px 338px; animation: spShadow .7s .1s ease-out both; }
-.sp-pot { transform-origin: 150px 333px; animation: spPot .75s .05s cubic-bezier(.3, 1.5, .5, 1) both; }
-.sp-wet { opacity: 0; animation: spWet 1.3s 1.32s ease-out both; }
-.sp-dropwrap { transform-origin: 150px 28px; animation: spDrop .68s .72s cubic-bezier(.55, 0, .85, .45) both; }
-.sp-ripple { transform-origin: 150px 214.500px; animation: spRipple 1s 1.38s ease-out both; }
-.sp-splash { transform-origin: 150px 208px; animation: spSplash .8s 1.38s cubic-bezier(.2, .8, .4, 1) both; }
-.sp-stem { stroke-dasharray: 1 2; animation: spGrow 1.25s 1.45s cubic-bezier(.3, .7, .25, 1) both; }
-.sp-plant { transform-origin: 150px 214px; animation: spSway 4.4s 4.2s ease-in-out infinite; }
-.sp-leaf { animation: spLeaf .85s var(--d) cubic-bezier(.3, 1.35, .5, 1) both; }
-.sp-spark { transform-box: fill-box; transform-origin: 50% 50%; animation: spSpark 2.6s var(--s) ease-out infinite both; }
-@keyframes spPot { 0% { transform: translateY(46px) scale(.82, 1.12); opacity: 0; } 55% { opacity: 1; } 100% { transform: none; opacity: 1; } }
-@keyframes spShadow { from { transform: scaleX(.3); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes spDrop { 0% { transform: translateY(-6px) scale(.5); opacity: 0; } 12% { transform: translateY(0) scale(1, 1.08); opacity: 1; } 90% { transform: translateY(166px) scale(.92, 1.22); opacity: 1; } 100% { transform: translateY(176px) scale(.4, .5); opacity: 0; } }
-@keyframes spWet { 0% { opacity: 0; } 12% { opacity: .55; } 100% { opacity: 0; } }
-@keyframes spRipple { from { transform: scale(.08, .1); opacity: .95; } to { transform: scale(1.12, 1); opacity: 0; } }
-@keyframes spSplash { 0% { transform: translate(0, 0) scale(.3); opacity: 0; } 14% { opacity: 1; transform: translate(calc(var(--dx) * .35), calc(var(--dy) * .8)) scale(1); } 55% { opacity: 1; transform: translate(calc(var(--dx) * .8), var(--dy)) scale(.9); } 100% { transform: translate(var(--dx), calc(var(--dy) + 34px)) scale(.3); opacity: 0; } }
+/* Abertura completa: vaso → gota se forma e cai → respingo e onda na terra → muda brota → folhas abrem → flor desabrocha */
+.sp-svg { width: min(78vw, 340px); height: auto; overflow: visible; filter: drop-shadow(0 16px 24px rgba(0, 0, 0, .28)); }
+.sp-shadow { transform-origin: 150px 356px; animation: spShadow .8s ease-out both; }
+.sp-pot { transform-origin: 150px 350px; animation: spPot .8s cubic-bezier(.2, .8, .25, 1) both; }
+.sp-drop { transform-origin: 150px 70px; animation: spDropForm .5s .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+.sp-dropwrap { animation: spDropFall .52s 1.08s cubic-bezier(.55, 0, 1, .55) both; }
+.sp-wet { opacity: 0; animation: spWet 1.8s 1.58s ease-out both; }
+.sp-ripple { transform-origin: 150px 233px; opacity: 0; animation: spRipple 1s 1.58s cubic-bezier(.2, .7, .3, 1) both; }
+.sp-splash { opacity: 0; animation: spSplash .75s 1.58s cubic-bezier(.2, .8, .4, 1) both; }
+.sp-stem { stroke-dasharray: 1 2; animation: spGrow 1.1s 1.72s cubic-bezier(.3, .7, .25, 1) both; }
+.sp-leaf { animation: spLeaf .8s var(--d) cubic-bezier(.3, 1.3, .5, 1) both; }
+.sp-bud { transform-origin: 150px 106px; animation: spBud .9s 2.95s cubic-bezier(.3, 1.4, .5, 1) both; }
+.sp-petal { transform-origin: 150px 104px; animation: spPetal .7s var(--p) cubic-bezier(.3, 1.35, .5, 1) both; }
+.sp-core { transform-origin: 150px 104px; animation: spLeaf .5s 3.55s cubic-bezier(.3, 1.5, .5, 1) both; }
+.sp-glow { transform-origin: 150px 140px; animation: spGlowIn 1.8s 3.2s cubic-bezier(.2, .7, .2, 1) both; }
+.sp-pollen { opacity: 0; animation: spPollen 1.6s var(--s) ease-out both; }
+.sp-plant { transform-origin: 150px 233px; animation: spSway 5s 4.4s ease-in-out infinite; }
+@keyframes spPot { from { transform: translateY(34px); opacity: 0; } 60% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes spShadow { from { transform: scaleX(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes spDropForm { from { transform: scale(0, .2); opacity: 0; } 40% { opacity: 1; } 70% { transform: scale(.94, 1.06); } to { transform: none; opacity: 1; } }
+@keyframes spDropFall { from { transform: none; } 85% { transform: translateY(150px) scale(.9, 1.22); opacity: 1; } to { transform: translateY(162px) scale(1.5, .3); opacity: 0; } }
+@keyframes spWet { 0% { opacity: 0; } 12% { opacity: .5; } 100% { opacity: 0; } }
+@keyframes spRipple { from { transform: scale(.1, .12); opacity: .95; } to { transform: scale(1.12, 1); opacity: 0; } }
+@keyframes spSplash { 0% { transform: translate(0, 0) scale(.3); opacity: 0; } 15% { opacity: 1; transform: translate(calc(var(--dx) * .35), calc(var(--dy) * .8)) scale(1); } 55% { opacity: 1; transform: translate(calc(var(--dx) * .8), var(--dy)) scale(.9); } 100% { transform: translate(var(--dx), calc(var(--dy) + 30px)) scale(.3); opacity: 0; } }
 @keyframes spGrow { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes spLeaf { 0% { transform: scale(0) rotate(-35deg); } 100% { transform: scale(1) rotate(0); } }
-@keyframes spGlowIn { from { transform: scale(.15); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@keyframes spPulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
-@keyframes spSway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
-@keyframes spSpark { 0% { transform: translateY(0) scale(0); opacity: 0; } 20% { transform: translateY(-6px) scale(1.2); opacity: .95; } 100% { transform: translateY(-30px) scale(.2); opacity: 0; } }
+@keyframes spLeaf { from { transform: scale(0) rotate(-30deg); } to { transform: none; } }
+@keyframes spBud { from { transform: scale(0); } to { transform: none; } }
+@keyframes spPetal { from { transform: scale(0) rotate(-24deg); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
+@keyframes spGlowIn { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes spPollen { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: .9; } 100% { transform: translateY(-26px); opacity: 0; } }
+@keyframes spSway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
 
-.sq-svg { width: 112px; height: auto; overflow: visible; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .3)); }
-.sq-pot { transform-origin: 150px 333px; animation: sqPot .32s cubic-bezier(.3, 1.5, .5, 1) both; }
-.sq-stem { stroke-dasharray: 1 2; animation: spGrow .34s .14s cubic-bezier(.3, .7, .25, 1) both; }
-.sq-leaf { animation: spLeaf .36s var(--d) cubic-bezier(.3, 1.4, .5, 1) both, sqBreath 2.2s calc(var(--d) + .6s) ease-in-out infinite; }
-.sq-drop { animation: sqDrop 1.6s .85s cubic-bezier(.55, 0, .85, .45) infinite both; transform-origin: 184px 84px; }
-.sq-ripple { transform-origin: 150px 214.500px; animation: sqRipple 1.6s .85s ease-out infinite both; }
-@keyframes sqPot { from { transform: translateY(24px) scale(.85, 1.1); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sqDrop { 0% { transform: translateY(-4px) scale(.6); opacity: 0; } 8% { opacity: 1; transform: none; } 36% { transform: translateY(122px) scale(.9, 1.15); opacity: 1; } 41%, 100% { transform: translateY(128px) scale(.3); opacity: 0; } }
-@keyframes sqRipple { 0%, 36% { transform: scale(.08, .1); opacity: 0; } 38% { opacity: .9; } 70%, 100% { transform: scale(1.1, 1); opacity: 0; } }
-@keyframes sqBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+/* Abertura rápida: o broto do ícone cresce e a gotinha brilha */
+.sq-svg { width: 116px; height: auto; overflow: visible; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .28)); }
+.sq-soil { transform-origin: 256px 396px; animation: sqSoil .32s cubic-bezier(.2, .8, .25, 1) both; }
+.sq-stem { stroke-dasharray: 1 2; animation: spGrow .36s .12s cubic-bezier(.3, .7, .25, 1) both; }
+.sq-leaf { animation: spLeaf .4s var(--d) cubic-bezier(.3, 1.4, .5, 1) both; }
+.sq-drop { transform-origin: 414px 90px; animation: spDropForm .4s .55s cubic-bezier(.3, 1.6, .5, 1) both, sqShine 1.8s 1s ease-in-out infinite; }
+@keyframes sqSoil { from { transform: scale(.6, .2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sqShine { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+/* Depois da abertura, o app aparece suavemente */
+body.app-reveal .page { animation: appReveal .7s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes appReveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 .login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem; position: relative; overflow: hidden; background: url(__MONSTERA__) no-repeat -80px calc(100% + 60px) / 460px, url(__MONSTERA__) no-repeat calc(100% + 100px) -80px / 420px, radial-gradient(600px 360px at 85% 5%, rgba(233, 168, 181, .22), transparent 70%), linear-gradient(160deg, var(--side-a), var(--side-c)); }
 .login-card { width: min(100%, 440px); background: var(--paper); border: 1px solid var(--mist); border-radius: 32px; padding: 2.4rem 2rem 2rem; box-shadow: var(--shadow-lg); text-align: center; animation: pop .6s var(--ease-spring) both; }
