@@ -49,69 +49,76 @@
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
 
+  <style>body.auth-loading{background:#24391f}</style>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="auth-loading">
-  <!-- Gradientes e logo compartilhados (referenciados por <use> e pelas animações) -->
+  <!-- Gradientes e logo compartilhados (usados pela abertura e pelos <use>) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-    <linearGradient id="mkLeafUp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5f9145"/><stop offset=".55" stop-color="#6c9c4a"/><stop offset="1" stop-color="#86b45c"/></linearGradient>
-    <linearGradient id="mkLeafLow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d613f"/><stop offset=".6" stop-color="#356b45"/><stop offset="1" stop-color="#4a8a4c"/></linearGradient>
-    <linearGradient id="mkStem" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2d6a3f"/><stop offset="1" stop-color="#4f8f47"/></linearGradient>
-    <linearGradient id="mkSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94604a"/><stop offset="1" stop-color="#5e3a2e"/></linearGradient>
-    <linearGradient id="mkPot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9592e"/><stop offset=".35" stop-color="#e0794a"/><stop offset=".65" stop-color="#d06a3d"/><stop offset="1" stop-color="#9c4a26"/></linearGradient>
-    <linearGradient id="mkPotRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c4643a"/><stop offset=".4" stop-color="#ee8a5c"/><stop offset=".7" stop-color="#dc7448"/><stop offset="1" stop-color="#a95029"/></linearGradient>
-    <linearGradient id="mkDrop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9f4ff"/><stop offset=".5" stop-color="#6cc4ec"/><stop offset="1" stop-color="#2f8fc8"/></linearGradient>
-    <radialGradient id="mkShadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="mkGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e8ffd2" stop-opacity=".55"/><stop offset=".55" stop-color="#9be08a" stop-opacity=".15"/><stop offset="1" stop-color="#9be08a" stop-opacity="0"/></radialGradient><g id="mkLeaf"><path d="M0 0C20 -5 46 -7 70 -4C52 19 18 17 0 0Z" fill="url(#mkLeafLow)"/><path d="M0 0C5 -19 36 -31 70 -4C46 -7 20 -5 0 0Z" fill="url(#mkLeafUp)"/><path d="M3 -.5C22 -5 46 -7 65 -4.2" fill="none" stroke="#1d6b34" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round"/></g><g id="mkLeafV"><use href="#mkLeaf"/><path d="M19 -4.2l8 -10M33 -5.6l9 -10M47 -6l8 -8M19 -3.6l6 9M33 -4.8l7.5 9M46 -5.4l6 7" fill="none" stroke="#1d6b34" stroke-opacity=".28" stroke-width="1.2" stroke-linecap="round"/></g><symbol id="mpMark" viewBox="0 0 128 128"><image href="logo-mark.png" x="0" y="0" width="128" height="128"/></symbol></defs></svg>
+    <linearGradient id="mkLf1" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3f6b39"/><stop offset=".55" stop-color="#6e9f55"/><stop offset="1" stop-color="#9fcd7f"/></linearGradient>
+    <linearGradient id="mkLf2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#457540"/><stop offset=".5" stop-color="#78ab5c"/><stop offset="1" stop-color="#a8d486"/></linearGradient>
+    <linearGradient id="mkStem" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3d6a36"/><stop offset="1" stop-color="#6c9c4a"/></linearGradient>
+    <linearGradient id="mkSoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a3c"/><stop offset="1" stop-color="#4e301f"/></linearGradient>
+    <linearGradient id="mkMound" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0703f"/><stop offset="1" stop-color="#8a4a26"/></linearGradient>
+    <linearGradient id="mkPot" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a5552c"/><stop offset=".32" stop-color="#d27a4b"/><stop offset=".62" stop-color="#c56a3c"/><stop offset="1" stop-color="#8d4522"/></linearGradient>
+    <linearGradient id="mkPotRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b25f33"/><stop offset=".35" stop-color="#e48e5f"/><stop offset=".7" stop-color="#cf7546"/><stop offset="1" stop-color="#984a25"/></linearGradient>
+    <linearGradient id="mkDrop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6f6fd"/><stop offset=".55" stop-color="#8fcbe6"/><stop offset="1" stop-color="#4f9bbd"/></linearGradient>
+    <radialGradient id="mkPetal" cx="50%" cy="100%" r="100%"><stop offset="0" stop-color="#d98aa0"/><stop offset=".45" stop-color="#e9a8b5"/><stop offset="1" stop-color="#fbe6ea"/></radialGradient>
+    <radialGradient id="mkShadow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <radialGradient id="mkGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e3f5d2" stop-opacity=".42"/><stop offset=".55" stop-color="#9fcd7f" stop-opacity=".12"/><stop offset="1" stop-color="#9fcd7f" stop-opacity="0"/></radialGradient>
+    <symbol id="mpMark" viewBox="0 0 128 128"><image href="logo-mark.png" x="0" y="0" width="128" height="128"/></symbol>
+  </defs></svg>
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
 
-  <!-- Abertura do app: vaso, gota e planta crescendo (CSS puro; toque para pular) -->
+  <!-- Abertura: uma gota cai no vaso, a muda brota e floresce (CSS puro; toque para pular) -->
   <div class="splash" id="splash" role="status" aria-live="polite">
     <div class="sp-stage sp-full-only">
       <svg class="sp-svg" viewBox="0 0 300 380" aria-hidden="true" focusable="false">
-  <circle class="sp-glow" cx="150" cy="160" r="128" fill="url(#mkGlow)"/>
-  <ellipse class="sp-shadow" cx="150" cy="338" rx="104" ry="12" fill="url(#mkShadow)"/>
-  <g class="sp-pot">
-    <path d="M78 238H222C220 276 212 312 205 326Q203 333 195 333H105Q97 333 95 326C88 312 80 276 78 238Z" fill="url(#mkPot)"/>
-    <path d="M92 248C96 280 100 306 104 322" fill="none" stroke="#ffd2b3" stroke-opacity=".38" stroke-width="7" stroke-linecap="round"/>
-    <path d="M78 244H222C221 252 220 258 219 262C190 270 110 270 81 262C80 258 79 252 78 244Z" fill="#7a3519" opacity=".22"/>
-    <rect x="66" y="212" width="168" height="34" rx="12" fill="url(#mkPotRim)"/>
-    <path d="M72 238H228" stroke="#7a3519" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
-    <path d="M74 220C74 218 76 217 78 217H110" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <ellipse cx="150" cy="213" rx="84" ry="12" fill="#f09a70"/>
-    <ellipse cx="150" cy="214.5" rx="72" ry="8.8" fill="url(#mkSoil)"/>
-    <ellipse class="sp-wet" cx="150" cy="214.5" rx="72" ry="8.8" fill="#2a170d"/>
-    <path d="M100 216C118 220 182 220 200 216" stroke="#b98259" stroke-opacity=".5" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-  </g>
-  <ellipse class="sp-ripple" cx="150" cy="214.5" rx="60" ry="7.4" fill="none" stroke="#e8f8ff" stroke-width="2.4"/>
-  <g class="sp-plant">
-    <path class="sp-stem" pathLength="1" d="M150 218C148 196 153 176 150 156C147 138 151 128 150 114" fill="none" stroke="url(#mkStem)" stroke-width="7" stroke-linecap="round"/>
-    <g class="sp-leaf" style="transform-origin:150px 178px;--d:2.2s"><g transform="translate(150 178) rotate(-20) scale(1.12)"><use href="#mkLeafV"/></g></g><g class="sp-leaf" style="transform-origin:150px 182px;--d:2.32s"><g transform="translate(150 182) scale(-1 1) rotate(-24) scale(1.05)"><use href="#mkLeafV"/></g></g><g class="sp-leaf" style="transform-origin:150px 143px;--d:2.62s"><g transform="translate(150 143) rotate(-42) scale(0.98)"><use href="#mkLeafV"/></g></g><g class="sp-leaf" style="transform-origin:150px 147px;--d:2.74s"><g transform="translate(150 147) scale(-1 1) rotate(-40) scale(0.92)"><use href="#mkLeafV"/></g></g><g class="sp-leaf" style="transform-origin:150px 118px;--d:3.0s"><g transform="translate(150 118) rotate(-88) scale(0.56)"><use href="#mkLeaf"/></g></g>
-  </g>
-  <path d="M133 217C139 210 161 210 167 217C160 221 140 221 133 217Z" fill="#7d5233"/>
-  <g class="sp-splashes" fill="#8fd4f4"><circle class="sp-splash" cx="150" cy="208" r="3.2" style="--dx:-46px;--dy:-20px"/><circle class="sp-splash" cx="150" cy="208" r="2.6" style="--dx:-30px;--dy:-38px"/><circle class="sp-splash" cx="150" cy="208" r="2.2" style="--dx:-14px;--dy:-50px"/><circle class="sp-splash" cx="150" cy="208" r="2.2" style="--dx:14px;--dy:-50px"/><circle class="sp-splash" cx="150" cy="208" r="2.6" style="--dx:30px;--dy:-38px"/><circle class="sp-splash" cx="150" cy="208" r="3.2" style="--dx:46px;--dy:-20px"/></g>
-  <g class="sp-dropwrap"><path class="sp-drop" d="M150 28C158 44 164 52 164 62A14 14 0 0 1 136 62C136 52 142 44 150 28Z" fill="url(#mkDrop)"/>
-    <ellipse class="sp-drophl" cx="144" cy="60" rx="3" ry="6" transform="rotate(18 144 60)" fill="#fff" opacity=".7"/></g>
-  <g class="sp-sparks" fill="#fffbd6"><g transform="translate(86 150)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.2s"/></g><g transform="translate(218 128)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.5s"/></g><g transform="translate(104 92)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.8s"/></g><g transform="translate(200 84)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.4s"/></g><g transform="translate(62 206)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.9s"/></g><g transform="translate(240 188)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:4.1s"/></g><g transform="translate(150 66)"><path class="sp-spark" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" style="--s:3.6s"/></g></g>
-</svg>
+        <circle class="sp-glow" cx="150" cy="140" r="118" fill="url(#mkGlow)"/>
+        <ellipse class="sp-shadow" cx="150" cy="356" rx="82" ry="9" fill="url(#mkShadow)"/>
+        <g class="sp-pot">
+          <path d="M86 256H214L202 338Q200 350 188 350H112Q100 350 98 338Z" fill="url(#mkPot)"/>
+          <path d="M86 256H214L212 268Q150 276 88 268Z" fill="#5e2a12" opacity=".22"/>
+          <path d="M104 272L112 336" stroke="#ffd9bf" stroke-opacity=".3" stroke-width="6" stroke-linecap="round"/>
+          <rect x="78" y="231" width="144" height="27" rx="9" fill="url(#mkPotRim)"/>
+          <path d="M86 238H130" stroke="#ffe3cf" stroke-opacity=".4" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="150" cy="232" rx="72" ry="9.5" fill="#e79a6c"/>
+          <ellipse cx="150" cy="233" rx="64" ry="7" fill="url(#mkSoil)"/>
+          <ellipse class="sp-wet" cx="150" cy="233" rx="64" ry="7" fill="#241309"/>
+        </g>
+        <ellipse class="sp-ripple" cx="150" cy="233" rx="54" ry="5.6" fill="none" stroke="#d9f1fb" stroke-width="1.8"/>
+        <g class="sp-crown" fill="#a9dcf2"><circle class="sp-splash" cx="150" cy="230" r="3" style="--dx:-44px;--dy:-26px"/><circle class="sp-splash" cx="150" cy="230" r="2.4" style="--dx:-28px;--dy:-44px"/><circle class="sp-splash" cx="150" cy="230" r="2" style="--dx:-11px;--dy:-54px"/><circle class="sp-splash" cx="150" cy="230" r="2" style="--dx:11px;--dy:-54px"/><circle class="sp-splash" cx="150" cy="230" r="2.4" style="--dx:28px;--dy:-44px"/><circle class="sp-splash" cx="150" cy="230" r="3" style="--dx:44px;--dy:-26px"/></g>
+        <g class="sp-plant">
+          <path class="sp-stem" pathLength="1" d="M150 233C148 210 157 192 152 170C147 150 152 132 150 108" fill="none" stroke="url(#mkStem)" stroke-width="5.5" stroke-linecap="round"/>
+          <g class="sp-leaf" style="--d:2.1s;transform-origin:151px 204px"><path d="M151 204C140 192 122 191 113 199C123 211 141 212 151 204Z" fill="url(#mkLf1)"/></g>
+          <g class="sp-leaf" style="--d:2.2s;transform-origin:151px 204px"><path d="M151 204C162 192 180 191 189 199C179 211 161 212 151 204Z" fill="url(#mkLf2)"/></g>
+          <g class="sp-leaf" style="--d:2.5s;transform-origin:152px 172px"><path d="M152 172C126 184 92 172 80 134C116 124 146 142 152 172Z" fill="url(#mkLf1)"/><path d="M150 170C130 162 108 152 90 138" fill="none" stroke="#f6f4ee" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></g>
+          <g class="sp-leaf" style="--d:2.68s;transform-origin:151px 144px"><path d="M151 144C154 112 184 90 224 92C222 132 188 156 151 144Z" fill="url(#mkLf2)"/><path d="M153 142C172 126 194 110 218 98" fill="none" stroke="#f6f4ee" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/></g>
+          <g class="sp-flower">
+            <g class="sp-bud"><ellipse cx="150" cy="97" rx="6.5" ry="10" fill="#e9a8b5"/><path d="M143 104C144 97 147 95 150 99C153 95 156 97 157 104C153 108 147 108 143 104Z" fill="#6e9f55"/></g>
+            <g transform="rotate(0 150 104)"><path class="sp-petal" style="--p:3.30s" d="M150 104C135 98 133 77 150 69C167 77 165 98 150 104Z" fill="url(#mkPetal)"/></g><g transform="rotate(72 150 104)"><path class="sp-petal" style="--p:3.37s" d="M150 104C135 98 133 77 150 69C167 77 165 98 150 104Z" fill="url(#mkPetal)"/></g><g transform="rotate(144 150 104)"><path class="sp-petal" style="--p:3.44s" d="M150 104C135 98 133 77 150 69C167 77 165 98 150 104Z" fill="url(#mkPetal)"/></g><g transform="rotate(216 150 104)"><path class="sp-petal" style="--p:3.51s" d="M150 104C135 98 133 77 150 69C167 77 165 98 150 104Z" fill="url(#mkPetal)"/></g><g transform="rotate(288 150 104)"><path class="sp-petal" style="--p:3.58s" d="M150 104C135 98 133 77 150 69C167 77 165 98 150 104Z" fill="url(#mkPetal)"/></g>
+            <circle class="sp-core" cx="150" cy="104" r="6.5" fill="#f2c14e"/>
+            <circle class="sp-core" cx="150" cy="104" r="2.8" fill="#d9a233"/>
+          </g>
+          <g fill="#f7dc8a"><circle class="sp-pollen" cx="132" cy="94" r="2.2" style="--s:3.9s"/><circle class="sp-pollen" cx="170" cy="90" r="1.8" style="--s:4.05s"/><circle class="sp-pollen" cx="142" cy="76" r="1.6" style="--s:4.2s"/><circle class="sp-pollen" cx="162" cy="72" r="2" style="--s:4.35s"/></g>
+        </g>
+        <g class="sp-dropwrap"><g class="sp-drop">
+          <path d="M150 38C158 52 164 60 164 70A14 14 0 0 1 136 70C136 60 142 52 150 38Z" fill="url(#mkDrop)"/>
+          <ellipse cx="144.5" cy="68" rx="2.6" ry="5.4" fill="#fff" opacity=".75" transform="rotate(18 144.5 68)"/>
+        </g></g>
+      </svg>
       <div class="sp-title" aria-hidden="true">Minhas Plantas</div>
       <p>Preparando seu jardim…</p>
     </div>
     <div class="sp-quick-only">
-      <svg class="sq-svg" viewBox="46 70 208 280" aria-hidden="true" focusable="false">
-  <ellipse cx="150" cy="338" rx="104" ry="12" fill="url(#mkShadow)"/>
-  <g class="sq-pot">
-    <path d="M78 238H222C220 276 212 312 205 326Q203 333 195 333H105Q97 333 95 326C88 312 80 276 78 238Z" fill="url(#mkPot)"/>
-    <path d="M92 248C96 280 100 306 104 322" fill="none" stroke="#ffd2b3" stroke-opacity=".38" stroke-width="7" stroke-linecap="round"/>
-    <rect x="66" y="212" width="168" height="34" rx="12" fill="url(#mkPotRim)"/>
-    <ellipse cx="150" cy="213" rx="84" ry="12" fill="#f09a70"/>
-    <ellipse cx="150" cy="214.5" rx="72" ry="8.8" fill="url(#mkSoil)"/>
-  </g>
-  <path class="sq-stem" pathLength="1" d="M150 218C148 204 152 192 150 176C148 166 150 158 150 150" fill="none" stroke="url(#mkStem)" stroke-width="8" stroke-linecap="round"/>
-  <g class="sq-leaf" style="transform-origin:150px 186px;--d:0.34s"><g transform="translate(150 186) rotate(-22) scale(0.95)"><use href="#mkLeaf"/></g></g><g class="sq-leaf" style="transform-origin:150px 190px;--d:0.42s"><g transform="translate(150 190) scale(-1 1) rotate(-26) scale(0.88)"><use href="#mkLeaf"/></g></g><g class="sq-leaf" style="transform-origin:150px 150px;--d:0.52s"><g transform="translate(150 150) rotate(-86) scale(0.55)"><use href="#mkLeaf"/></g></g>
-  <path d="M133 217C139 210 161 210 167 217C160 221 140 221 133 217Z" fill="#7d5233"/>
-  <ellipse class="sq-ripple" cx="150" cy="214.5" rx="60" ry="7.4" fill="none" stroke="#e8f8ff" stroke-width="3"/>
-  <path class="sq-drop" d="M184 84C192 100 198 108 198 118A14 14 0 0 1 170 118C170 108 176 100 184 84Z" fill="url(#mkDrop)"/>
-</svg>
+      <svg class="sq-svg" viewBox="100 50 340 370" aria-hidden="true" focusable="false">
+        <ellipse cx="256" cy="398" rx="120" ry="10" fill="url(#mkShadow)"/>
+        <path class="sq-soil" d="M142 388C156 350 208 332 256 332C304 332 356 350 370 388C334 404 178 404 142 388Z" fill="url(#mkMound)"/>
+        <path class="sq-stem" pathLength="1" d="M256 366C254 326 242 298 250 266C256 240 264 224 261 200" fill="none" stroke="url(#mkStem)" stroke-width="13" stroke-linecap="round"/>
+        <g class="sq-leaf" style="--d:.3s;transform-origin:252px 272px"><path d="M252 272C204 292 136 270 114 200C184 180 242 212 252 272Z" fill="url(#mkLf1)"/><path d="M248 268C206 256 166 234 136 204" fill="none" stroke="#f6f4ee" stroke-opacity=".5" stroke-width="3.2" stroke-linecap="round"/></g>
+        <g class="sq-leaf" style="--d:.4s;transform-origin:261px 204px"><path d="M261 204C268 138 330 98 414 102C410 182 340 230 261 204Z" fill="url(#mkLf2)"/><path d="M264 200C300 170 346 136 398 112" fill="none" stroke="#f6f4ee" stroke-opacity=".5" stroke-width="3.2" stroke-linecap="round"/></g>
+        <path class="sq-drop" d="M414 62C420 74 426 81 426 90A12 12 0 0 1 402 90C402 81 408 74 414 62Z" fill="url(#mkDrop)"/>
+      </svg>
       <p>Carregando…</p>
     </div>
   </div>
